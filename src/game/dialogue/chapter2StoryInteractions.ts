@@ -18,7 +18,7 @@ const doctor = (es: string, en: string) => ({ speaker: "doctor", text: { es, en 
 const talk = (id: string, lines: LocalizedConversation["lines"]): LocalizedConversation => ({ id, lines });
 
 const witchInvestigation = talk("chapter2.cave.witch.investigation", [
-  doctor("Me alegra encontrarte. El agricultor del molino está enfermo. Sospecho un envenenamiento, pero necesito una muestra para comprobarlo.", "Good to find you. The mill farmer is ill. I suspect poisoning, but I need a sample to investigate it."),
+  doctor("Me alegra encontrarte. El agricultor del molino está enfermo. Sospecho un envenenamiento, pero necesito una muestra para comprobarlo.", "Good to find you. The mill farmer is ill. I suspect poisoning, but I need a sample to confirm it."),
   npc("¿Ya sabes de dónde viene?", "Do you know where it came from?"),
   doctor("No. Y prefiero no darles una sospecha a los vecinos para que la conviertan en un culpable.", "No. And I'd rather not give the neighbours a suspicion they can turn into a culprit."),
   npc("Entonces aún estamos de acuerdo en algo. Menos mal.", "Then there's still something we agree on. Thank goodness."),
@@ -29,21 +29,21 @@ const leechGift = [
   npc("Estos bichejos se pirran por la sangre ajena.", "These little creatures have quite a taste for other people's blood."),
   doctor("¿La has recogido sin necesitarla? Qué detalle.", "You picked it up without needing it? How thoughtful."),
   npc("Tú llevas un libro entero por si acaso. Yo, un frasco.", "You carry a whole book just in case. I carry a jar."),
-  doctor("¡Me la llevo, con mucho gusto! Gracias.", "I'll take her, gladly! Thank you."),
+  doctor("¡Me la llevo, con mucho gusto! Gracias.", "I'll take it, gladly! Thank you."),
   npc("Por donde yo vivo no se dan las sanguijuelas, pero hay un arroyo con tanta menta alrededor que se huele desde el camino. Por si te hace falta.", "Leeches don't live where I do, but there's a stream with so much mint around it you can smell it from the path. In case you ever need some."),
 ];
 
 const leechNoRoom = [
   npc("Tengo una sanguijuela guardada, pero veo que no puedes llevar más cosas.", "I've kept a leech, but I can see you can't carry anything else."),
-  doctor("Hago sitio y vuelvo a por ella enseguida.", "I'll make room and come right back for her."),
-  npc("No tiene mucha prisa. Yo tampoco.", "She's in no particular hurry. Neither am I."),
+  doctor("Hago sitio y vuelvo a por ella enseguida.", "I'll make room and come right back for it."),
+  npc("No tiene mucha prisa. Yo tampoco.", "It's in no particular hurry. Neither am I."),
 ];
 
 const witchAfter = talk("chapter2.cave.witch.afterGift", [
-  npc("¿Tu nueva compañera sigue en el frasco?", "Is your new companion still in her jar?"),
-  doctor("Sigo buscando respuestas sobre el agricultor, con calma.", "I'm still looking for answers about the farmer, calmly."),
-  npc("Busca despacio donde haga falta. Las respuestas rápidas suelen parecerse mucho a lo que uno ya pensaba.", "Take your time where you need to. Quick answers tend to look rather like what you already thought."),
-  doctor("En eso también estamos de acuerdo, ¡qué casualidad!", "We agree on that too, what a coincidence!"),
+  npc("¿Cómo va lo del agricultor?", "How is the farmer's case going?"),
+  doctor("Sigo con su caso. No quiero precipitarme.", "I'm still working on his case. I don't want to rush it."),
+  npc("Ve despacio. Las respuestas rápidas suelen parecerse mucho a lo que uno ya pensaba.", "Take your time. Quick answers often look a lot like what you already believed."),
+  doctor("En eso también estamos de acuerdo. ¡Qué casualidad!", "We agree on that too. What a coincidence!"),
 ]);
 
 const farmAfterExam = talk("chapter2.farm.woman.afterExam", [
@@ -58,18 +58,18 @@ const farmAfterExam = talk("chapter2.farm.woman.afterExam", [
 // The baker tells the Doctor he may help himself to flour from her sack. It is
 // said on the first conversation of Day 2 and never again (a narrative flag).
 const flourOffer = [
-  doctor("¿Podría llevarme algo de harina si la necesito?", "Could I take some flour if I need it?"),
-  npc("Sírvase del saco del rincón, Doctor. Con la cantidad que pueda llevar bastará.", "Help yourself from the sack in the corner, Doctor. Whatever you can carry will do."),
+  doctor("¿Podría llevarme un poco de harina?", "Could I have a little flour?"),
+  npc("Sírvase del saco del rincón, Doctor. Tome solo la harina que necesite.", "Help yourself to the sack in the corner, Doctor. Just take the flour you need."),
 ];
 
 // 2026-11-27 (Kilian): in that same first conversation she puts a flour and a sugar in his hands (the sugar was a
 // second visit before); the sack stays there for more flour. Only if both fit; otherwise the old offer and the sugar
 // later. New text, awaiting Kilian's review.
 const flourAndSugarGift = [
-  doctor("¿Podría llevarme algo de harina si la necesito?", "Could I take some flour if I need it?"),
+  doctor("¿Podría llevarme un poco de harina?", "Could I have a little flour?"),
   npc("Tome, Doctor: harina y un puñado de azúcar del obrador. Con lo de ayer le debo algo más que palabras.", "Here, Doctor: some flour and a handful of sugar from the bakery. After yesterday I owe you more than words."),
-  npc("Si le hace falta más harina, sírvase del saco del rincón.", "If you need more flour, help yourself from the sack in the corner."),
-  doctor("No hacía falta, pero se lo agradezco de verdad.", "You didn't have to, but I truly thank you."),
+  npc("Si le hace falta más harina, sírvase del saco del rincón.", "If you need more flour, take some from the sack in the corner."),
+  doctor("No hacía falta, pero se lo agradezco de verdad.", "You didn't have to, but I truly appreciate it."),
 ];
 
 // 2026-11-16 (Kilian): the seamstress of the apothecary street is the wife of the tavern man the Doctor
@@ -83,7 +83,6 @@ const backpackGift = talk("chapter2.apothecaryStreet.seamstress.backpack", [
   doctor("Entonces se curó del todo. Con el sermón no pude hacer nada.", "Then he's fully cured. I couldn't do anything about the scolding."),
   npc("Gracias de verdad, Doctor. Tome, un trozo de tela limpia de mis retales. A usted seguro que le hace más falta que a mí.", "Thank you truly, Doctor. Here, a piece of clean cloth from my scraps. I'm sure you need it more than I do."),
   doctor("Es justo lo que andaba buscando. Se lo agradezco mucho.", "It's just what I was looking for. Thank you very much."),
-  npc("Agradézcaselo a mi marido: sin su barriga no habría tela de sobra.", "Thank my husband: without his stomach there'd be no spare cloth."),
 ]);
 
 // 2026-11-16 (Kilian): the baker gives ONE sugar, as a thank-you, in the first conversation of Day 2
@@ -93,8 +92,8 @@ export const BAKER_SUGAR_ID = "chapter2.bakery.baker.sugar";
 const BAKER_INTERACTION_ID = "chapter2.bakery.baker";
 const sugarGift = talk("chapter2.bakery.baker.sugar", [
   npc("Espere, Doctor. Con lo de ayer le debo algo más que palabras: un puñado de azúcar del obrador.", "Wait, Doctor. After yesterday I owe you more than words: a handful of sugar from the bakery."),
-  doctor("No hacía falta. Pero la acepto, que el azúcar nunca estorba.", "You didn't have to. But I'll take it, sugar never gets in the way."),
-  npc("Es poca. Lo bueno, si es poco, se aprovecha mejor.", "It's not much. What's good, when there's little of it, gets better use."),
+  doctor("No hacía falta. Pero lo acepto, que el azúcar nunca estorba.", "You didn't have to. But I'll take it; sugar always comes in handy."),
+  npc("Es poco, pero cunde.", "It's not much, but a little goes a long way."),
 ]);
 
 export function resolveChapter2StoryInteraction(
@@ -168,7 +167,7 @@ export function resolveChapter2StoryInteraction(
         doctorThought("Ya conseguí una sanguijuela. Debería revisar el cofre antes de seguir buscando.", "I've already obtained a leech. I should check the chest before looking any further."),
       ] : [
         npc("Si busca a su amiga del farol, está en la cueva del fondo. Dice que allí se oye pensar.", "If you're looking for your friend with the lantern, she's in the cave at the back. Says you can hear yourself think there."),
-        doctorThought("Agua tranquila y una visita de la bruja. Merece la pena preguntarle por las sanguijuelas.", "Still water and a visit from the witch. It's worth asking her about leeches."),
+        doctorThought("La Bruja vive junto al agua tranquila. Quizá sepa dónde encontrar sanguijuelas.", "The Witch lives by still water. She might know where to find leeches."),
       ]),
     ])), effects: [] };
   }

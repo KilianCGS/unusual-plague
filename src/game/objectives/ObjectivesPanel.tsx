@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { playSound } from "../audio/audioPlayer";
 import { getBindings, useBindings } from "../controls/controlsStore";
@@ -23,11 +23,14 @@ export function ObjectivesPanel({
   objectives,
   language,
   keyboardActive,
+  onOpenItem,
 }: {
   objectives: readonly Objective[];
   language: Language;
   // Whether the R key is listened to (only while the Doctor is walking about).
   keyboardActive: boolean;
+  // 2026-12-01 (Kilian): a click on an ingredient or a preparation of a treatment opens the book on its page.
+  onOpenItem?: (itemId: string) => void;
 }) {
   const copy = objectivesCopy[language];
   const toggleHint = `[${keyLabel(useBindings().objectives[0], language)}]`;
@@ -120,7 +123,8 @@ export function ObjectivesPanel({
           {shown.map((objective) => (
             <li
               key={objective.id}
-              className={`${styles.item}${objective.done ? ` ${styles.done}` : ""}`}
+              // 2026-12-01 (Kilian): the active errand (the one unfolded) is written in bold.
+              className={`${styles.item}${objective.done ? ` ${styles.done}` : ""}${unfolded === objective.id ? ` ${styles.active}` : ""}`}
               data-objective={objective.id}
               data-done={objective.done}
             >
@@ -142,23 +146,28 @@ export function ObjectivesPanel({
                     <div className={styles.treatment} data-objective-treatment>
                       <span className={styles.sub}>{copy.treatment}</span>
                       {objective.treatment.preparations.map((line) => (
-                        <span key={line.itemId} className={styles.line} data-have={line.have}>
+                        <ItemLine key={line.itemId} itemId={line.itemId} have={line.have} onOpen={onOpenItem}>
                           {line.have ? "✓" : "□"} {line.name}{line.quantity > 1 ? ` ×${line.quantity}` : ""}
-                        </span>
+                        </ItemLine>
                       ))}
                       {objective.treatment.ingredients.length > 0 ? (
                         <>
                           <span className={styles.sub}>{copy.ingredients}</span>
                           {objective.treatment.ingredients.map((line) => (
-                            <span key={line.itemId} className={styles.line} data-have={line.have}>
+                            <ItemLine key={line.itemId} itemId={line.itemId} have={line.have} onOpen={onOpenItem}>
                               {line.have ? "✓" : "✗"} {line.name} ×{line.quantity}
-                            </span>
+                            </ItemLine>
                           ))}
                         </>
                       ) : null}
                     </div>
                   ) : null}
                 </div>
+              ) : objective.itemId && onOpenItem ? (
+                // a story errand: its ingredient's page opens with a click (2026-12-01)
+                <button type="button" className={`${styles.text} ${styles.lineLink}`} onClick={() => onOpenItem(objective.itemId!)}>
+                  {objective.text}
+                </button>
               ) : (
                 <span className={styles.text}>{objective.text}</span>
               )}
@@ -167,5 +176,32 @@ export function ObjectivesPanel({
         </ul>
       ) : null}
     </aside>
+  );
+}
+
+// One ingredient or preparation of a treatment: a button that opens the book on its page when the game can do it.
+function ItemLine({
+  itemId,
+  have,
+  onOpen,
+  children,
+}: {
+  itemId: string;
+  have: boolean;
+  onOpen?: (itemId: string) => void;
+  children: ReactNode;
+}) {
+  if (!onOpen) {
+    return (
+      <span className={styles.line} data-have={have}>
+        {children}
+      </span>
+    );
+  }
+
+  return (
+    <button type="button" className={`${styles.line} ${styles.lineLink}`} data-have={have} onClick={() => onOpen(itemId)}>
+      {children}
+    </button>
   );
 }

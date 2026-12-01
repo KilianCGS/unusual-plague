@@ -771,3 +771,25 @@ test("the new Doctor's Room: exact hand-drawn geometry, the only runtime room, a
   assert.ok(noRun.includes('"doctor-room"') && noRun.includes('"apothecary-interior"'));
   console.log("ok - street-entered comes from the outdoor scenes, not the scene kind");
 }
+
+// 2026-12-01 (Kilian): Ctrl + click on a stack moves HALF of it between the case and the chest (rounded down, a single unit
+// moves whole), and the overlay says so in a note to its right, in both languages.
+{
+  const chest = inv.addItem(inv.createEmptyInventory(10), "water", 5);
+  const pocket = inv.createEmptyInventory(10);
+  const half = transferStack(chest, pocket, "water", true);
+  assert.equal(inv.countItem(half.source, "water"), 3);
+  assert.equal(inv.countItem(half.destination, "water"), 2);
+  const again = transferStack(half.source, half.destination, "water", true);
+  assert.equal(inv.countItem(again.destination, "water"), 3); // merges into the stack already there, never a second slot
+  const one = transferStack(inv.addItem(inv.createEmptyInventory(10), "water", 1), pocket, "water", true);
+  assert.equal(inv.countItem(one.source, "water"), 0);
+  assert.equal(inv.countItem(one.destination, "water"), 1);
+  assert.equal(inv.countItem(transferStack(chest, pocket, "water").destination, "water"), 5); // without it: the whole stack
+  const overlay = read("src/game/storage/StorageOverlay.tsx");
+  assert.ok(overlay.includes("event.ctrlKey") && overlay.includes("data-storage-move-help"));
+  const copy = read("src/game/i18n/storage.ts");
+  assert.ok(copy.includes("Ctrl + clic: mueve la mitad.") && copy.includes("Ctrl + click: moves half of it."));
+  console.log("ok - Ctrl + click moves half of a stack, with the note beside the panels");
+}
+

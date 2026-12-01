@@ -80,7 +80,8 @@ export const chapter1Interactions: Record<string, DecorInteraction> = {
   },
   "mine-interior-injured-miner-01": {
     interactionId: "chapter1.mine.injuredMiner",
-    zone: { offsetX: -48, offsetY: -68, width: 95, height: 84 },
+    // 2026-12-01: x1.2 with the mine (it was -48, -68, 95 x 84)
+    zone: { offsetX: -58, offsetY: -82, width: 114, height: 101 },
   },
   "mountain-path-miner-pick-swing-01": {
     interactionId: "chapter1.mountainPath.miner",

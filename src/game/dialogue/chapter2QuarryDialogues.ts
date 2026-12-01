@@ -28,18 +28,26 @@ export const quarryMinerAsk = conversation("ask", [
     "Up here the wind gets in through the seams of your clothes.",
   ),
   miner(
-    "¿Sabrías hacerme un caldo de huesos? Caliente, con algo de sal. Te lo pago.",
+    "¿Sabría hacerme un caldo de huesos? Caliente, con algo de sal. Se lo pago.",
     "Could you make me a bone broth? Hot, with a bit of salt. I'll pay you.",
   ),
-  doctor("Claro que sí, déjalo en mis manos. Veré qué puedo preparar.", "Of course, leave it with me. I'll see what I can prepare."),
+  doctor("Claro que sí, déjelo en mis manos. Veré qué puedo preparar.", "Of course, leave it with me. I'll see what I can prepare."),
+]);
+
+// While the broth is still owed (2026-11-30, Kilian).
+export const quarryMinerReminder = conversation("reminder", [
+  miner(
+    "¿Y ese caldo, Doctor? El viento sigue colándose por las costuras.",
+    "Any luck with that broth, Doctor? The wind's still getting in through the seams.",
+  ),
 ]);
 
 // The delivery.
 export const quarryMinerReady = conversation("ready", [
   doctor("¡Caldo de huesos! Todavía está calentito.", "Bone broth! Still nice and hot."),
   miner(
-    "Eso huele a casa. Toma: cinco monedas.",
-    "That smells like home. Here: five coins.",
+    "Eso huele a casa. Tome: ocho monedas.",
+    "That smells like home. Here: eight coins.",
   ),
   doctor("No hacía falta pagar tanto, de verdad.", "You really didn't have to pay that much."),
   miner(

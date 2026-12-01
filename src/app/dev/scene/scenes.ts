@@ -247,7 +247,9 @@ const OLD_DEV_SCENES: DevScene[] = [
     // On the open floor in the middle.
     initialAssetX: 680,
     initialAssetY: 640,
-    logicalUnitsPerAssetPixel: 0.36,
+    // 2026-12-01 (Kilian): 20% bigger (0.36 > 0.432, a 586x393 world), with its geometry, the miner and the lantern
+    // flames scaled by the same 1.2; the Doctor keeps his size. The camera now follows him inside it.
+    logicalUnitsPerAssetPixel: 0.432,
     zoomMultiplier: 1.5,
   },
   {

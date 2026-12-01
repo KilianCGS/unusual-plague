@@ -10,7 +10,9 @@ export type RichText = readonly RichTextFragment[];
 export type BookTextRole = "name" | "heading" | "body" | "note"
   | "preparationTitle" | "preparationBody" | "preparationNote"
   // the number inside an ingredient's circle (2026-11-27)
-  | "count";
+  | "count"
+  // the name at the top of a patient's page, bigger and in red ink (2026-12-01)
+  | "patientName";
 
 // A block of text placed on a spread, in BOOK pixels (688x384 art space).
 export type BookTextBlock = {

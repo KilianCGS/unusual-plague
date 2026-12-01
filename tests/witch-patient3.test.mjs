@@ -482,7 +482,7 @@ test("Mushrooms. two independent collectibles of Mushroom x1: the same resource,
   const miner = getComposition("mine-interior", "chapter-1").instances.find((i) => i.instanceId === "mine-interior-injured-miner-01");
   assert.deepEqual(
     [miner.assetId, miner.x, miner.y, miner.scale],
-    ["injured-miner", 337, 142, 0.62],
+    ["injured-miner", 404, 170, 0.744], // 2026-12-01: the mine x1.2 (was 337, 142, 0.62)
   );
   assert.equal(miner.colliderEnabled, false);
 });
@@ -1028,9 +1028,10 @@ test("Witch and her cat are placed exactly as authored and animate with the exis
   const interactions = getChapterInteractions("chapter-1");
   assert.equal(interactions[w.instanceId].interactionId, WITCH);
   const resolved = resolveDecorInstances(tavern, interactions);
+  // 2026-12-01 (Kilian): every person has a body the Doctor cannot walk over, so she has exactly one small box
   assert.equal(
     resolved.colliders.filter((x) => /witch/.test(x.id ?? "")).length,
-    0,
+    1,
   );
   assert.equal(
     resolved.zones.filter((z) => z.interactionId === WITCH).length,

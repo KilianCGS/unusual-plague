@@ -570,7 +570,7 @@ test("Mountain Path <-> Mine Interior <-> Mine Natural Cave: wired to the hand-d
   assert.ok(to(mine, "mine-natural-cave").zone.y < size(mine).height * 0.6);
   assert.deepEqual(
     mine.exits.map((e) => e.zone.x).sort((a, b) => a - b),
-    [271, 454],
+    [325, 545], // 2026-12-01: the mine x1.2 (was 271, 454)
   );
   assert.equal(to(cave, "mine-interior").zone.x, 67);
 

@@ -92,7 +92,7 @@ test("the thoughts and the sign exist in both languages, one thought per day", (
   }
   assert.equal(dayEndCopy.es.sign, "Ve a tu habitación");
   assert.equal(dayEndCopy.en.sign, "Go to your room");
-  assert.equal(dayEndCopy.es.sleep, "Dormir");
+  assert.equal(dayEndCopy.es.sleep, "Finalizar día"); // 2026-12-01 (Kilian)
   assert.equal(dayEndCopy.es.thoughts["chapter-1"], "Creo que por hoy he hecho un buen trabajo. Debería descansar.");
 });
 

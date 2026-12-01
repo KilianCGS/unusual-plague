@@ -36,11 +36,20 @@ export type BookContext = {
 // Text columns of the open book (art space 688x384): left page and right page.
 const LEFT = { x: 74, width: 240 };
 const RIGHT = { x: 375, width: 234 };
-const NAME_Y = 50;
-const SUBTITLE_Y = 112;
-const DETAIL_Y = 142;
+const NAME_Y = 38;
 const LINES_Y = 80;
-const LINE_STEP = 24;
+// A patient's page (2026-12-01): the texts under the name start below it (a long name takes two lines) and flow down
+// the left page.
+const PATIENT_NAME_LINE = 34;
+const PATIENT_NAME_PER_LINE = 15;
+const PATIENT_LINE_STEP = 22;
+type PatientBodyRole = "body" | "preparationBody";
+
+// How tall a block of a patient's page is, from an estimate of its lines in the left column (on the safe side).
+function patientBlockHeight(content: string, role: "heading" | PatientBodyRole): number {
+  const [perLine, lineHeight] = role === "heading" ? [22, 22] : role === "body" ? [31, 19] : [37, 16];
+  return Math.max(1, Math.ceil(content.length / perLine)) * lineHeight;
+}
 
 const text = (
   id: string,
@@ -98,9 +107,15 @@ export function buildPatientSpreads(context: BookContext): BookSpread[] {
   return ids.map((id) => {
     const definition = definitions[id];
     const status = getPatientStatus(patients, id);
+    const name = definition.name[language];
+    const PATIENT_TEXT_Y = NAME_Y + Math.ceil(name.length / PATIENT_NAME_PER_LINE) * PATIENT_NAME_LINE + 16;
+    // 2026-12-01 (Kilian): the patient's name is bigger and stands out (centred, in red ink), and EVERYTHING of the
+    // case (diagnosis, what was observed, the treatment) is on the same page, the left one: the texts flow one below
+    // the other instead of being split between the two pages. Only the diagnosis in progress (the symptoms observed
+    // while the Doctor compares with DOLENCIAS) keeps the right page.
     const texts: BookTextBlock[] = [
       {
-        ...text(`${id}-name`, "heading", LEFT, NAME_Y, definition.name[language]),
+        ...text(`${id}-name`, "patientName", LEFT, NAME_Y, name, "center"),
         ...(status === "treated" ? { tone: "good" as const } : {}),
       },
     ];
@@ -111,7 +126,7 @@ export function buildPatientSpreads(context: BookContext): BookSpread[] {
           `${id}-info`,
           "body",
           LEFT,
-          SUBTITLE_Y,
+          PATIENT_TEXT_Y,
           definition.discovered[language],
         ),
       );
@@ -125,32 +140,33 @@ export function buildPatientSpreads(context: BookContext): BookSpread[] {
         );
       }
     } else {
-      texts.push(
-        text(
-          `${id}-diagnosis`,
-          "heading",
-          LEFT,
-          SUBTITLE_Y,
-          ailmentNames[definition.ailmentId]?.[language] ??
-            definition.ailmentId,
-        ),
-        text(
-          `${id}-observation`,
-          "body",
-          LEFT,
-          DETAIL_Y,
-          definition.observation[language],
-        ),
-        text(`${id}-treatment`, "heading", RIGHT, 46,
-          definition.investigation ? (language === "es" ? "Investigación" : "Investigation") : copy.treatment),
-      );
+      const diagnosis = ailmentNames[definition.ailmentId]?.[language] ?? definition.ailmentId;
+      const observation = definition.observation[language];
+      const investigation = definition.investigation?.[language];
+      const needs = definition.requiredTreatments;
+      // The running text is a little smaller when the whole case would not fit on the page otherwise.
+      const fits = (role: PatientBodyRole) =>
+        PATIENT_TEXT_Y + patientBlockHeight(diagnosis, "heading") + 4 +
+          patientBlockHeight(observation, role) + 14 + 24 +
+          (investigation ? patientBlockHeight(investigation, role) + 6 : 0) +
+          needs.length * PATIENT_LINE_STEP + (status === "treated" ? 30 : 0) <= PAGE_TEXT_BOTTOM;
+      const bodyRole: PatientBodyRole = fits("body") ? "body" : "preparationBody";
+      let y = PATIENT_TEXT_Y;
+      const add = (block: BookTextBlock, height: number) => {
+        texts.push(block);
+        y += height;
+      };
 
-      if (definition.investigation) {
-        texts.push(text(`${id}-investigation`, "body", RIGHT, LINES_Y,
-          definition.investigation[language]));
+      add(text(`${id}-diagnosis`, "heading", LEFT, y, diagnosis), patientBlockHeight(diagnosis, "heading") + 4);
+      add(text(`${id}-observation`, bodyRole, LEFT, y, observation), patientBlockHeight(observation, bodyRole) + 14);
+      add(text(`${id}-treatment`, "heading", LEFT, y,
+        definition.investigation ? (language === "es" ? "Investigación" : "Investigation") : copy.treatment), 24);
+
+      if (investigation) {
+        add(text(`${id}-investigation`, bodyRole, LEFT, y, investigation), patientBlockHeight(investigation, bodyRole) + 6);
       }
 
-      definition.requiredTreatments.forEach(({ itemId, quantity }, index) => {
+      needs.forEach(({ itemId, quantity }, index) => {
         // The boxes are DERIVED from the inventory while the case is open; a
         // treated case shows them all ticked.
         const done =
@@ -158,27 +174,21 @@ export function buildPatientSpreads(context: BookContext): BookSpread[] {
 
         // 2026-11-27 (Kilian): each preparation opens its recipe in PREPARADOS (when the recipe is known)
         const recipeSpread = preparationSpreadIdOf(itemId, context.knownRecipeIds, context.language);
-        texts.push({
+        add({
           ...text(
             `${id}-need-${index}`,
             "body",
-            RIGHT,
-            LINES_Y + index * LINE_STEP,
+            LEFT,
+            y,
             `${done ? "☑" : "☐"} ${getItemName(itemId, language)}`,
           ),
           ...(recipeSpread ? { link: `preparations:${recipeSpread}` } : {}),
-        });
+        }, PATIENT_LINE_STEP);
       });
 
       if (status === "treated") {
         texts.push({
-          ...text(
-            `${id}-treated`,
-            "heading",
-            RIGHT,
-            LINES_Y + definition.requiredTreatments.length * LINE_STEP + 18,
-            copy.treated,
-          ),
+          ...text(`${id}-treated`, "heading", LEFT, y + 8, copy.treated),
           tone: "good" as const,
         });
       }

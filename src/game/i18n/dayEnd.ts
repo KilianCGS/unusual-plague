@@ -4,7 +4,16 @@ import type { Language } from "./types";
 // top right. New text, awaiting Kilian's review. The Day 1 line is his own wording.
 export const dayEndCopy: Record<
   Language,
-  { thoughts: Record<string, string>; sign: string; sleep: string; notYetSleepy: string }
+  {
+    thoughts: Record<string, string>;
+    sign: string;
+    sleep: string;
+    notYetSleepy: string;
+    // 2026-12-01 (Kilian): the summary under the sign. NEW TEXT, awaiting his review.
+    patientsDone: string;
+    errandsDone: string;
+    errandsPending: (count: number) => string;
+  }
 > = {
   es: {
     thoughts: {
@@ -13,8 +22,12 @@ export const dayEndCopy: Record<
       "chapter-3": "Estoy cansado, pero contento. Mañana será otro día: a descansar.",
     },
     sign: "Ve a tu habitación",
-    sleep: "Dormir",
+    // 2026-12-01 (Kilian): the label over the bed (and of the [E] there) says what it does.
+    sleep: "Finalizar día",
     notYetSleepy: "Aún queda trabajo por hacer. No es hora de dormir.",
+    patientsDone: "✓ Todos los pacientes atendidos",
+    errandsDone: "✓ Todos los encargos hechos",
+    errandsPending: (count) => (count === 1 ? "Queda 1 encargo sin hacer" : `Quedan ${count} encargos sin hacer`),
   },
   en: {
     thoughts: {
@@ -23,7 +36,10 @@ export const dayEndCopy: Record<
       "chapter-3": "I'm tired, but glad. Tomorrow is another day: time to rest.",
     },
     sign: "Go to your room",
-    sleep: "Sleep",
+    sleep: "End day",
     notYetSleepy: "There is still work to do. It is not time to sleep.",
+    patientsDone: "✓ Every patient treated",
+    errandsDone: "✓ Every errand done",
+    errandsPending: (count) => (count === 1 ? "1 errand still to do" : `${count} errands still to do`),
   },
 };

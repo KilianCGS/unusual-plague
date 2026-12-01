@@ -38,12 +38,15 @@ const { PATIENT_OBJECTIVES } = at("src/game/objectives/objectives.ts");
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log("ok -", name); };
 
-test("a patient the Doctor knows and has not treated gets a yellow symbol over their place; hidden and treated ones none", () => {
+test("a patient not treated gets a yellow symbol over their place: met (aura when examined) or, from today, not met yet; treated ones none", () => {
   const m = markersMod.getMapMarkers({ "chapter2-blacksmith": "discovered", "chapter2-woodcutter": "examined", "chapter2-farmer": "treated" }, new Set(), "chapter-2");
-  assert.deepEqual(m.smithy, { patients: 1, acceptedPatients: 0, errands: 0 }); // discovered: no aura
-  assert.deepEqual(m.forest, { patients: 1, acceptedPatients: 1, errands: 0 }); // examined: aura
+  assert.deepEqual(m.smithy, { patients: 1, acceptedPatients: 0, errands: 0, acceptedErrands: 0 }); // discovered: no aura
+  assert.deepEqual(m.forest, { patients: 1, acceptedPatients: 1, errands: 0, acceptedErrands: 0 }); // examined: aura
   assert.equal(m.mill, undefined, "treated: no symbol");
-  assert.equal(markersMod.getMapMarkers({}, new Set(), "chapter-3").quarry, undefined, "a case not met yet is never marked (Day 3 gives only a rumour)");
+  // 2026-12-01 (Kilian): every "!" of the day shows from the start, the cases not met yet included (no aura)
+  assert.deepEqual(markersMod.getMapMarkers({}, new Set(), "chapter-3").quarry, { patients: 2, acceptedPatients: 0, errands: 0, acceptedErrands: 0 });
+  // a case of another day not met is not marked
+  assert.equal(markersMod.getMapMarkers({}, new Set(), "chapter-1").forest, undefined);
 });
 
 test("two patients in one place give two symbols", () => {
@@ -51,13 +54,15 @@ test("two patients in one place give two symbols", () => {
   assert.equal(m.quarry.patients, 2);
 });
 
-test("an errand somebody asked for and not delivered gets a blue symbol; delivered or not asked, none", () => {
+test("an errand not delivered gets a blue symbol: asked (aura) or of today and not asked yet (no aura); delivered, none", () => {
   const trade = Object.values(NPC_TRADES).find((t) => t.interactionId === "chapter2.tavernStreet.sitting");
   const asked = new Set([errandAskedFlag(trade)]);
-  assert.deepEqual(markersMod.getMapMarkers({}, asked, "chapter-2").tavern, { patients: 0, acceptedPatients: 0, errands: 1 });
-  assert.equal(markersMod.getMapMarkers({}, new Set([errandAskedFlag(trade), trade.rewardId]), "chapter-2").tavern, undefined);
-  assert.equal(markersMod.getMapMarkers({}, new Set(), "chapter-2").tavern, undefined);
-  // the same chapter filter as the errands panel applies (a trade limited to some days is marked only on those)
+  const errands = (m) => ({ errands: m?.errands ?? 0, acceptedErrands: m?.acceptedErrands ?? 0 });
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, asked, "chapter-2").tavern), { errands: 2, acceptedErrands: 1 }); // + the elder, not asked
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set([errandAskedFlag(trade), trade.rewardId]), "chapter-2").tavern), { errands: 1, acceptedErrands: 0 });
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set(), "chapter-2").tavern), { errands: 2, acceptedErrands: 0 });
+  // an errand of another day nobody asked for is not marked
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set(), "chapter-1").tavern), { errands: 0, acceptedErrands: 0 });
 });
 
 test("every patient and every errand of the errands panel has a place on the map", () => {

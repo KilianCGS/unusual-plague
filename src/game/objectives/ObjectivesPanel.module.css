@@ -166,3 +166,25 @@
 .line[data-have="false"] {
   color: #9b2a1f;
 }
+
+/* 2026-12-01 (Kilian): the active errand (the one unfolded) in bold. */
+.active .text {
+  font-weight: 700;
+}
+
+/* An ingredient or preparation that opens the book on its page. */
+.lineLink {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.lineLink:hover,
+.lineLink:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}

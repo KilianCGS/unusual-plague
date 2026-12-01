@@ -27,10 +27,10 @@ const SCENE_IDS = Object.keys(SCENE_TO_MAP_LOCATION) as SceneId[];
 // TEST DATA (2026-11-26): symbols to look at the aura of the accepted ones: a patient examined at the mine (aura), one
 // only discovered at the bakery (no aura), an errand asked at the tavern (aura) and both kinds together at the quarry.
 const SAMPLE_MARKERS: MapMarkers = {
-  mine: { patients: 1, acceptedPatients: 1, errands: 0 },
-  bakery: { patients: 1, acceptedPatients: 0, errands: 0 },
-  tavern: { patients: 0, acceptedPatients: 0, errands: 1 },
-  quarry: { patients: 2, acceptedPatients: 1, errands: 1 },
+  mine: { patients: 1, acceptedPatients: 1, errands: 0, acceptedErrands: 0 },
+  bakery: { patients: 1, acceptedPatients: 0, errands: 0, acceptedErrands: 0 },
+  tavern: { patients: 0, acceptedPatients: 0, errands: 1, acceptedErrands: 1 },
+  quarry: { patients: 2, acceptedPatients: 1, errands: 1, acceptedErrands: 0 },
 };
 
 export default function MapPreviewPage() {

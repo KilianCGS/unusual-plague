@@ -33,6 +33,7 @@ export function NarrativeInterlude({
   language,
   onFinished,
   onCovered,
+  holdBlackMs = 0,
 }: {
   illustration: NarrativeIllustration;
   conversation: Conversation;
@@ -42,6 +43,9 @@ export function NarrativeInterlude({
   // starts, or the fade-in was skipped). The closing of a day swaps the world
   // here, unseen.
   onCovered?: () => void;
+  // 2026-12-01 (Kilian): extra time on black after the last line, before the game is revealed (the closing of a day
+  // lasts 2 s more). Not when the interlude was skipped with Esc.
+  holdBlackMs?: number;
 }) {
   const copy = narrativeCopy[language];
   const dialogue = useDialogue();
@@ -129,7 +133,7 @@ export function NarrativeInterlude({
     if (phase === "fade-out") {
       const id = window.setTimeout(
         () => dispatch("faded-out"),
-        skipped ? SKIP_FADE_OUT_MS : FADE_OUT_MS,
+        skipped ? SKIP_FADE_OUT_MS : FADE_OUT_MS + holdBlackMs,
       );
 
       return () => window.clearTimeout(id);
@@ -144,7 +148,7 @@ export function NarrativeInterlude({
     if (phase === "done") {
       onFinishedRef.current();
     }
-  }, [phase, skipped]);
+  }, [phase, skipped, holdBlackMs]);
 
   if (phase === "done") {
     return null;

@@ -82,6 +82,18 @@
   text-underline-offset: 4px;
 }
 
+/* The name at the top of a patient's page (2026-12-01, Kilian: bigger and more striking): large, centred, in the red
+   ink of the map's "you are here", with a double rule under it. A treated patient turns it green (.good, below). */
+.patientName {
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: #7e221c;
+  text-decoration: underline double;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
 /* a treated patient, an ingredient the Doctor has: green ink (2026-11-26); none of it: red ink */
 .good {
   color: #2e6a30;

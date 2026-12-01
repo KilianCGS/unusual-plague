@@ -32,6 +32,7 @@ import {
 import { witchTrade, witchTradeNoRoom } from "./chapter1WitchDialogues";
 import {
   quarryMinerAsk,
+  quarryMinerReminder,
   quarryMinerDone,
   quarryMinerReady,
 } from "./chapter2QuarryDialogues";
@@ -176,10 +177,10 @@ export const NPC_TRADES: Record<string, NpcTrade> = {
     grants: [],
     payCoins: 8,
     ask: quarryMinerAsk,
-    objective: { es: "Llevar caldo de huesos al cantero del banco", en: "Bring bone broth to the miner on the quarry bench" },
+    objective: { es: "Llevar caldo de huesos al cantero del banco", en: "Bring bone broth to the stonecutter on the quarry bench" },
     ready: quarryMinerReady,
     done: quarryMinerDone,
-    missing: { all: quarryMinerAsk },
+    missing: { all: quarryMinerReminder },
   },
   // The voluntary errand of Day 1 (chapter1Errands.ts) and those of Day 2 (chapter2Errands.ts).
   ...CHAPTER1_ERRAND_TRADES,

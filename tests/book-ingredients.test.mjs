@@ -122,7 +122,7 @@ test("changing the language keeps the page: the same spread index resolves to th
   // its section and page state, so the page survives a language change.
   const overlay = read("src/game/book/BookOverlay.tsx");
   assert.ok(overlay.includes("buildBookSections(context)"));
-  assert.ok(overlay.includes("useState(0)"));
+  assert.ok(overlay.includes("useState(target?.spread ?? 0)")); // 2026-12-01: or the page asked for (objectives panel)
 });
 
 test("every installed image exists, keep the book aspect ratio and are all different", () => {

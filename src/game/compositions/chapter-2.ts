@@ -329,9 +329,9 @@ export const chapter2Compositions: DecorComposition[] = [
       {
         "instanceId": "mine-interior-miner-recovering-working-01",
         "assetId": "miner-recovering-working",
-        "x": 120,
-        "y": 259,
-        "scale": 0.77,
+        "x": 144,
+        "y": 311,
+        "scale": 0.924,
         "flipX": true,
         "colliderEnabled": false,
         "zOffset": 0

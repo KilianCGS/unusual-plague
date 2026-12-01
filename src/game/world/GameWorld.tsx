@@ -21,6 +21,7 @@ import { getSceneInteractionZones } from "../interactions/sceneInteractions";
 import { playSound } from "../audio/audioPlayer";
 import { useLoopMusic } from "../audio/useLoopMusic";
 import { BookOverlay } from "../book/BookOverlay";
+import { bookTargetForItem, type BookTarget } from "../book/bookPages";
 import { DiagnosisOverlay } from "../patients/DiagnosisOverlay";
 import { DIAGNOSIS_SYMPTOMS, checkDiagnosis, diagnosisConversation, type DiagnosisSession } from "../patients/diagnosis";
 import { CompendiumNotice } from "../book/CompendiumNotice";
@@ -140,7 +141,7 @@ import { fastTravelCopy } from "../i18n/fastTravel";
 import { FastTravelButton, TravelCaption } from "../ui/FastTravelButton";
 import { ItemFeedback } from "../ui/ItemFeedback";
 import { DAY1_COMPLETED_ID } from "../patients/day1";
-import { BED_INTERACTION_ID, DAY_END_SCENES, DAY_WIND_DOWN_FLAGS, isDayWindingDown, shouldAnnounceDayEnd, shouldCloseDayNow } from "./dayEnd";
+import { BED_INTERACTION_ID, DAY_END_SCENES, DAY_WIND_DOWN_FLAGS, isDayWindingDown, pendingErrandsToday, shouldAnnounceDayEnd, shouldCloseDayNow } from "./dayEnd";
 import { dayEndCopy } from "../i18n/dayEnd";
 import { DayEndSign } from "../ui/DayEndSign";
 import { doctorThought } from "../dialogue/doctorThought";
@@ -182,6 +183,8 @@ const SCENE_FADE_MS = 450;
 const COVER_MARGIN_MS = 50;
 // How long an item notice stays on screen (display time only, not gameplay).
 const ITEM_NOTICE_MS = 2600;
+// 2026-12-01 (Kilian): the end of a day's closing stays 2 s longer on black before the next day shows.
+const DAY_CLOSING_EXTRA_BLACK_MS = 2000;
 // Where the chapter begins: its first scene and, if it has one, its opening.
 const CHAPTER_START = getChapterStart(INITIAL_CHAPTER_ID);
 
@@ -265,6 +268,9 @@ export function GameWorld({
   // Main interfaces. They never open on top of each other, of a conversation
   // or during a scene fade, and each one blocks the Doctor while it is up.
   const [bookOpen, setBookOpen] = useState(false);
+  // 2026-12-01: the page the book opens on when it was opened from an item of the objectives panel (null otherwise).
+  const [bookTarget, setBookTarget] = useState<BookTarget | null>(null);
+  if (!bookOpen && bookTarget) setBookTarget(null);
   const [diagnosis, setDiagnosis] = useState<DiagnosisSession | null>(null);
   const diagnosisRef = useRef<DiagnosisSession | null>(null);
   const updateDiagnosis = useCallback((next: DiagnosisSession | null) => {
@@ -777,12 +783,13 @@ export function GameWorld({
   // Click on a stack in the storage interface: the whole stack goes to the
   // other side, or nothing moves and a short notice says why.
   const handleStorageTransfer = useCallback(
-    (from: StorageSide, itemId: string) => {
+    (from: StorageSide, itemId: string, half: boolean) => {
       const toStorage = from === "inventory";
       const result = transferStack(
         toStorage ? inventoryRef.current : storageRef.current,
         toStorage ? storageRef.current : inventoryRef.current,
         itemId,
+        half,
       );
 
       if (!result) {
@@ -1752,6 +1759,12 @@ export function GameWorld({
           objectives={objectives}
           language={language}
           keyboardActive={isPlaying && !dialogue.active}
+          onOpenItem={(itemId) => {
+            const target = bookTargetForItem(itemId, knownRecipeIds, language);
+            if (!target || !canOpenInterface || bookOpen || mapVisible) return;
+            setBookTarget(target);
+            setBookOpen(true);
+          }}
         />
       ) : null}
     </>
@@ -1931,6 +1944,7 @@ export function GameWorld({
           // (PACIENTES has a single page at the start). INGREDIENTES, not
           // DOLENCIAS: its pages are plain descriptions, whereas the ailment
           // pages already spell out future treatments. Only the tab changes.
+          initialTarget={bookTarget}
           initialSectionId={
             diagnosis !== null ? "ailments" : tutorialStep === "book" || tutorialStep === "book-cover" || tutorialStep === "book-page"
               ? "ingredients"
@@ -2071,7 +2085,14 @@ export function GameWorld({
       !interludeActive &&
       phase === "playing" &&
       !inNarrativeScene ? (
-        <DayEndSign text={dayEndCopy[language].sign} />
+        <DayEndSign
+          text={dayEndCopy[language].sign}
+          lines={(() => {
+            const pending = pendingErrandsToday(chapterId, claimedRewards);
+            const copy = dayEndCopy[language];
+            return [copy.patientsDone, pending === 0 ? copy.errandsDone : copy.errandsPending(pending)];
+          })()}
+        />
       ) : null}
       {phase === "holding" && travelCaption ? (
         <TravelCaption text={travelCaption} />
@@ -2109,6 +2130,7 @@ export function GameWorld({
             language={language}
             onCovered={startNextChapter}
             onFinished={finishClosing}
+            holdBlackMs={closingChapter === "chapter-4" ? 0 : DAY_CLOSING_EXTRA_BLACK_MS}
           />
         </div>
       ) : null}

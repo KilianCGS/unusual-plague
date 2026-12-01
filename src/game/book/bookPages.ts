@@ -14,6 +14,7 @@ import { AILMENTS_EN } from "./ailmentsEn";
 import {
   buildPatientSpreads,
   buildPreparationSpreads,
+  preparationSpreadIdOf,
   type BookContext,
 } from "./dynamicPages";
 import type { BookTextBlock } from "./bookText";
@@ -307,4 +308,20 @@ export function buildBookSections(context: BookContext): BookSection[] {
     { ...ailments, label: tabs.ailments, spreads: AILMENTS.map(ailment =>
       ailmentSpread(context.language === "en" ? { ...ailment, ...AILMENTS_EN[ailment.id] } : ailment, context.language)) },
   ];
+}
+
+// WHERE THE BOOK OPENS FOR AN ITEM (2026-12-01, Kilian): a click on an ingredient or a preparation in the objectives
+// panel opens the book straight on its page. A preparation whose recipe is known opens its leaf in PREPARADOS; an
+// ingredient opens the INGREDIENTES spread where it is painted. Anything else: null (the click does nothing).
+export type BookTarget = { sectionId: string; spreadId: string };
+
+export function bookTargetForItem(
+  itemId: string,
+  knownRecipeIds: ReadonlySet<string>,
+  language: Language,
+): BookTarget | null {
+  const recipe = preparationSpreadIdOf(itemId, knownRecipeIds, language);
+  if (recipe) return { sectionId: "preparations", spreadId: recipe };
+  const spread = INGREDIENT_CIRCLES[language].findIndex((circles) => circles.some((c) => c.itemId === itemId));
+  return spread < 0 ? null : { sectionId: "ingredients", spreadId: `ingredients-${spread + 1}` };
 }

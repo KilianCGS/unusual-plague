@@ -60,9 +60,11 @@ const YELLOW = "#ffd60a"; // a patient waits for the Doctor
 const BLUE = "#3f8cff"; // somebody asked him for an errand
 
 // A drawn "!" (the same shape as the one over the characters), 7 x 14 units, scaled up.
+// 2026-12-01 (Kilian): 30% smaller than before (scale 3.2 > 2.24), with the same bottom and right edge.
+const BANG_SCALE = 3.2 * 0.7;
 function Bang({ x, y, color }: { x: number; y: number; color: string }) {
   return (
-    <g transform={`translate(${x - 11} ${y - 45}) scale(3.2)`}>
+    <g transform={`translate(${x - 7 * BANG_SCALE + 11.4} ${y - 45 + 14 * (3.2 - BANG_SCALE)}) scale(${BANG_SCALE})`}>
       <path d="M1 0h5v9H1z M1 10h5v4H1z" fill="#2b1a14" />
       <path d="M2 1h3v7H2z M2 11h3v2H2z" fill={color} />
     </g>
@@ -337,11 +339,11 @@ export function MapOverlay({
                 // the accepted ones (patients examined, every errand on the map) glow, as in the world
                 const symbols = [
                   ...Array.from({ length: entry?.patients ?? 0 }, (_, i) => ({ color: YELLOW, accepted: i < (entry?.acceptedPatients ?? 0) })),
-                  ...Array.from({ length: entry?.errands ?? 0 }, () => ({ color: BLUE, accepted: true })),
+                  ...Array.from({ length: entry?.errands ?? 0 }, (_, i) => ({ color: BLUE, accepted: i < (entry?.acceptedErrands ?? 0) })),
                 ];
                 // beside the drawing, at its left, half way up (clear of the name of the place above it and of the
                 // "you are here" pin on the right), more symbols going outward to the left
-                const gap = 28;
+                const gap = 20; // 2026-12-01: the symbols are 30% smaller (see Bang), so closer together
                 const top = -inkHeight(location.id) / 2 + 22;
 
                 return symbols.map(({ color, accepted }, index) => (

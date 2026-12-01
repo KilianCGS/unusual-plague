@@ -599,7 +599,8 @@ export const newWorldChapter1Compositions: DecorComposition[] = [
           scale: 1,
           flipX: false,
           colliderEnabled: false,
-          zOffset: 0,
+          // 2026-12-01 (Kilian: the pigeons were drawn over the Doctor): it is perched on the structure whose depth line is y 334 (plaza-depth-5): 334 - 293 + 4, so it sorts with what it sits on.
+          zOffset: 45,
         },
         {
           instanceId: "plaza-pigeon-01",
@@ -609,7 +610,8 @@ export const newWorldChapter1Compositions: DecorComposition[] = [
           scale: 0.81,
           flipX: false,
           colliderEnabled: false,
-          zOffset: 0,
+          // 2026-12-01 (Kilian: the pigeons were drawn over the Doctor): it is perched on top of the lamp post whose depth line is y 832 (plaza-depth-14): 832 - 755 + 4, so it sorts with what it sits on.
+          zOffset: 81,
         },
       ],
   },

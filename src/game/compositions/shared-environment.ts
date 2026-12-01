@@ -1216,9 +1216,9 @@ export const sharedEnvironmentCompositions: Pick<DecorComposition, "sceneId" | "
       {
         "instanceId": "mine-interior-candle-flame-01",
         "assetId": "candle-flame",
-        "x": 163,
-        "y": 66,
-        "scale": 1,
+        "x": 196,
+        "y": 79,
+        "scale": 1.2,
         "flipX": false,
         "colliderEnabled": false,
         "zOffset": 0
@@ -1226,9 +1226,9 @@ export const sharedEnvironmentCompositions: Pick<DecorComposition, "sceneId" | "
       {
         "instanceId": "mine-interior-candle-flame-02",
         "assetId": "candle-flame",
-        "x": 56,
-        "y": 170,
-        "scale": 1,
+        "x": 67,
+        "y": 204,
+        "scale": 1.2,
         "flipX": false,
         "colliderEnabled": false,
         "zOffset": 0
@@ -1236,9 +1236,9 @@ export const sharedEnvironmentCompositions: Pick<DecorComposition, "sceneId" | "
       {
         "instanceId": "mine-interior-candle-flame-03",
         "assetId": "candle-flame",
-        "x": 306,
-        "y": 79,
-        "scale": 1,
+        "x": 367,
+        "y": 95,
+        "scale": 1.2,
         "flipX": false,
         "colliderEnabled": false,
         "zOffset": 0

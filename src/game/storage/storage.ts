@@ -37,15 +37,18 @@ export type StackTransfer = {
   destination: InventoryState;
 };
 
-// Moves the COMPLETE stack of an item from one inventory to another. All or
+// Moves the COMPLETE stack of an item from one inventory to another (2026-12-01, Kilian: or HALF of it, with
+// Ctrl + click: `half`; a stack of one moves whole, and the half is rounded down). All or
 // nothing: returns null (and nothing changes) when the source does not hold the
 // item or the destination has neither that stack nor a free slot. Pure.
 export function transferStack(
   source: InventoryState,
   destination: InventoryState,
   itemId: InventoryItemId,
+  half = false,
 ): StackTransfer | null {
-  const quantity = countItem(source, itemId);
+  const total = countItem(source, itemId);
+  const quantity = half ? Math.max(1, Math.floor(total / 2)) : total;
 
   if (quantity === 0) {
     return null;

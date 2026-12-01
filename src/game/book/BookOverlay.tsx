@@ -10,6 +10,7 @@ import {
   BOOK_WIDTH,
   buildBookSections,
   type BookSpread,
+  type BookTarget,
 } from "./bookPages";
 import { PREPARATION_INDEX_ID, type BookContext } from "./dynamicPages";
 import styles from "./BookOverlay.module.css";
@@ -51,6 +52,7 @@ const EMPTY_CONTEXT: BookContext = {
 export function BookOverlay({
   context = EMPTY_CONTEXT,
   initialSectionId,
+  initialTarget,
   onOpened,
   onPageChange,
   onSectionChange,
@@ -58,6 +60,8 @@ export function BookOverlay({
   context?: BookContext;
   // The section the book opens on (default: the first one, PACIENTES).
   initialSectionId?: string;
+  // 2026-12-01: open straight on this page, the cover already open (a click on an item in the objectives panel).
+  initialTarget?: BookTarget | null;
   // REPORT real navigation, nothing else: a page was turned / another section
   // was chosen. The owner (the tutorial) decides what that means.
   onPageChange?: () => void;
@@ -68,7 +72,13 @@ export function BookOverlay({
   const copy = bookCopy[context.language];
   const sections = buildBookSections(context);
   const scale = useFitScale(BOOK_WIDTH, STAGE_HEIGHT, VIEWPORT_FRACTION);
-  const [isOpen, setIsOpenState] = useState(false);
+  const target = (() => {
+    if (!initialTarget) return null;
+    const section = sections.findIndex(({ id }) => id === initialTarget.sectionId);
+    const spread = section < 0 ? -1 : sections[section].spreads.findIndex(({ id }) => id === initialTarget.spreadId);
+    return spread < 0 ? null : { section, spread };
+  })();
+  const [isOpen, setIsOpenState] = useState(target !== null);
   const setIsOpen = (value: boolean) => {
     if (value && !isOpen) {
       // opening the cover into the pages sounds like turning a page too
@@ -78,12 +88,13 @@ export function BookOverlay({
     setIsOpenState(value);
   };
   const [sectionIndex, setSectionIndex] = useState(() =>
+    target?.section ??
     Math.max(
       0,
       sections.findIndex(({ id }) => id === initialSectionId),
     ),
   );
-  const [spreadIndex, setSpreadIndex] = useState(0);
+  const [spreadIndex, setSpreadIndex] = useState(target?.spread ?? 0);
   // 2026-11-27: the patient's page a recipe was opened from (its section and spread), for "← Patient"; any other
   // change of tab forgets it.
   const [returnTo, setReturnTo] = useState<{ section: number; spread: number } | null>(null);

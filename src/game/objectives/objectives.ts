@@ -8,6 +8,8 @@ import { getPatientDefinitions } from "../patients/patientRegistry";
 import { getRequiredIngredients } from "../crafting/needs";
 import { countItem, type InventoryState } from "../inventory/inventory";
 import { getItemName } from "../items/items";
+import { PATIENT_IDS_BY_CHAPTER } from "../patients/chapterPatients";
+import { getActiveMissingIngredients } from "../patients/patientNeeds";
 
 // THE ERRANDS PANEL: what the Doctor has pending, derived from the cases (never
 // stored). A case becomes an errand the moment the Doctor knows about it (the
@@ -25,7 +27,69 @@ export type Objective = {
   text: string;
   done: boolean;
   treatment?: { preparations: TreatmentLine[]; ingredients: TreatmentLine[] };
+  // A story errand (2026-12-01): the ingredient to get; a click on the line opens the book on its page.
+  itemId?: string;
 };
+
+// THE STORY ERRANDS (2026-12-01, Kilian: "los encargos de la historia"): once a patient of the day is examined, every
+// ingredient his treatment still lacks becomes a line of its own, "Get X: where", and leaves when the Doctor has it
+// (in his case or in the chest). Derived from the cases and the inventory like the rest, never stored. WHERE each
+// ingredient is found, by day when it changes. NEW TEXT, awaiting Kilian's review.
+type Where = Record<Language, string>;
+export const INGREDIENT_SOURCES: Readonly<Record<string, { any: Where; byChapter?: Readonly<Record<string, Where>> }>> = {
+  water: { any: { es: "el pozo de la plaza, con un frasco vacío", en: "the plaza well, with an empty flask" } },
+  "medicinal-herb": {
+    any: { es: "el bosque", en: "the forest" },
+    byChapter: { "chapter-1": { es: "la Bruja de la taberna, a cambio de una seta", en: "the Witch in the tavern, in exchange for a mushroom" } },
+  },
+  mushroom: { any: { es: "la cámara natural de la mina", en: "the natural cave in the mine" } },
+  cloth: { any: { es: "el pañero del mercado", en: "the draper at the market" } },
+  salt: { any: { es: "el mercader de la plaza", en: "the merchant in the plaza" } },
+  sugar: { any: { es: "el mercader de la plaza", en: "the merchant in the plaza" } },
+  milk: {
+    any: { es: "la granjera", en: "the farm woman" },
+    byChapter: { "chapter-1": { es: "la granjera, a cambio de una naranja y un tarro", en: "the farm woman, for an orange and a jar" } },
+  },
+  honey: { any: { es: "el apicultor del molino", en: "the beekeeper at the mill" } },
+  alcohol: { any: { es: "el tabernero", en: "the bartender" } },
+  coal: {
+    any: { es: "el minero de la mina", en: "the miner in the mine" },
+    byChapter: { "chapter-1": { es: "el hombre que descansa en la cantera", en: "the man resting at the quarry" } },
+  },
+  orange: { any: { es: "el puesto de fruta del mercado", en: "the fruit stall at the market" } },
+  mint: { any: { es: "la casita del bosque", en: "the forest cottage" } },
+  flour: { any: { es: "la panadería", en: "the bakery" } },
+  "animal-fat": { any: { es: "el carnicero del mercado", en: "the butcher at the market" } },
+  resin: { any: { es: "el vecino del molino", en: "the mill neighbour" } },
+  garlic: { any: { es: "el puesto de fruta del mercado", en: "the fruit stall at the market" } },
+  bone: { any: { es: "el carnicero del mercado", en: "the butcher at the market" } },
+};
+
+export const STORY_ERRAND_PREFIX = "story.";
+
+function getStoryErrands(
+  patients: PatientCasesState,
+  language: Language,
+  chapterId: string,
+  claimed: ReadonlySet<string>,
+  inventory: InventoryState,
+  storage?: InventoryState,
+): Objective[] {
+  const all = getPatientDefinitions(claimed);
+  const today = Object.fromEntries(
+    (PATIENT_IDS_BY_CHAPTER[chapterId] ?? []).filter((id) => all[id]).map((id) => [id, all[id]]),
+  );
+
+  return getActiveMissingIngredients(patients, today, inventory).flatMap(({ itemId, quantity }) => {
+    const still = quantity - (storage ? countItem(storage, itemId) : 0);
+    if (still <= 0) return [];
+    const source = INGREDIENT_SOURCES[itemId];
+    const where = source ? (source.byChapter?.[chapterId] ?? source.any)[language] : null;
+    const name = `${getItemName(itemId, language)}${still > 1 ? ` ×${still}` : ""}`;
+    const verb = language === "es" ? "Conseguir" : "Get";
+    return [{ id: `${STORY_ERRAND_PREFIX}${itemId}`, text: where ? `${verb} ${name}: ${where}` : `${verb} ${name}`, done: false, itemId }];
+  });
+}
 
 export const PATIENT_OBJECTIVES: Readonly<Record<string, Record<Language, string>>> = {
   [BAKER_HUSBAND_ID]: { es: "Tratar al marido de la panadera", en: "Treat the baker's husband" },
@@ -51,8 +115,8 @@ export const DAY3_LEADS: Readonly<Record<string, Record<Language, string>>> = {
 };
 
 export const objectivesCopy: Record<Language, { title: string; toggleHint: string; treatment: string; ingredients: string }> = {
-  es: { title: "Recados", toggleHint: "[R]", treatment: "Tratamiento", ingredients: "Ingredientes" },
-  en: { title: "Errands", toggleHint: "[R]", treatment: "Treatment", ingredients: "Ingredients" },
+  es: { title: "Objetivos", toggleHint: "[R]", treatment: "Tratamiento", ingredients: "Ingredientes" },
+  en: { title: "Objectives", toggleHint: "[R]", treatment: "Treatment", ingredients: "Ingredients" },
 };
 
 export function getObjectives(
@@ -74,6 +138,11 @@ export function getObjectives(
         : undefined;
     return [{ id: patientId, text: text[language], done: status === "treated", ...(treatment ? { treatment } : {}) }];
   });
+
+  // The story errands: what the examined patients of the day still lack.
+  if (context?.inventory) {
+    errands.push(...getStoryErrands(patients, language, context.chapterId, context.claimed, context.inventory, context.storage));
+  }
 
   // The voluntary errands the Doctor has been asked for (2026-11-15), pending or done.
   if (context) {

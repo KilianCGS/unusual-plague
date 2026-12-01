@@ -1,4 +1,4 @@
-import type { SceneCollider } from "../collision";
+import type { AnchorHitbox, SceneCollider } from "../collision";
 import { PROTAGONIST_FEET_HITBOX } from "../protagonist/useProtagonistController";
 import type { DecorAsset, DecorCategory, DecorInstance } from "./decorTypes";
 
@@ -2545,6 +2545,100 @@ export const DECOR_CATEGORY_ORDER: DecorCategory[] = [
   "test",
 ];
 
+// THE BODY BOX OF EVERY PERSON (2026-12-01, Kilian: "que el Doctor no pueda pisarlos ni caminar encima de ellos, pero el
+// mínimo posible para que no bloqueen zonas"). Measured from each person's first frame: the width of the lowest 30% of
+// the silhouette (legs, feet, skirt, or the body of one who sits or lies), 10% narrower on each side, and a shallow depth
+// (about a third of the width, 6 to 22 units) ending at the silhouette's bottom. Unscaled units relative to the anchor,
+// like AnchorHitbox. getInstanceCollider (above) uses it for a person with no collider of his own; a collider placed by hand
+// (colliderEnabled + defaultCollider) still wins. Regenerate it only if a person's art changes.
+export const NPC_FOOTPRINTS: Readonly<Record<string, AnchorHitbox>> = {
+  "villager-pilot": { offsetX: -10, offsetY: -21, width: 21, height: 7 },
+  "farmer-old": { offsetX: -16, offsetY: -21, width: 17, height: 6 },
+  "villager-young": { offsetX: -10, offsetY: -21, width: 14, height: 6 },
+  "merchant": { offsetX: -17, offsetY: -23, width: 24, height: 8 },
+  "woman-washing-clothes": { offsetX: -23, offsetY: -31, width: 47, height: 17 },
+  "blacksmith": { offsetX: -12, offsetY: -10, width: 28, height: 10 },
+  "baker": { offsetX: -16, offsetY: -15, width: 28, height: 10 },
+  "bartender": { offsetX: -14, offsetY: -14, width: 28, height: 10 },
+  "woman-sweeping": { offsetX: -23, offsetY: -26, width: 34, height: 12 },
+  "child-wooden-sword": { offsetX: -11, offsetY: -20, width: 23, height: 8 },
+  "miner": { offsetX: -15, offsetY: -23, width: 24, height: 8 },
+  "villager-sitting": { offsetX: -13, offsetY: -25, width: 22, height: 8 },
+  "fisherman": { offsetX: -20, offsetY: -31, width: 45, height: 16 },
+  "woodcutter": { offsetX: -22, offsetY: -25, width: 28, height: 10 },
+  "villager-man-01": { offsetX: -13, offsetY: -21, width: 22, height: 8 },
+  "villager-man-02": { offsetX: -14, offsetY: -20, width: 22, height: 8 },
+  "villager-woman-01": { offsetX: -13, offsetY: -20, width: 18, height: 6 },
+  "villager-woman-02": { offsetX: -17, offsetY: -24, width: 26, height: 9 },
+  "villager-child-01": { offsetX: -10, offsetY: -17, width: 21, height: 7 },
+  "bakers-husband-sick": { offsetX: -44, offsetY: -22, width: 86, height: 22 },
+  "tavern-patient-sick": { offsetX: -3, offsetY: -13, width: 38, height: 13 },
+  "injured-miner": { offsetX: -35, offsetY: -22, width: 70, height: 22 },
+  "baker-standing": { offsetX: -10, offsetY: -7, width: 20, height: 7 },
+  "stonecutter-stool": { offsetX: -20, offsetY: -26, width: 34, height: 12 },
+  "stonecutter-bench-back": { offsetX: -17, offsetY: -26, width: 30, height: 10 },
+  "villager-back-man-seated": { offsetX: -22, offsetY: -14, width: 27, height: 10 },
+  "stonecutter-shovel": { offsetX: -18, offsetY: -22, width: 28, height: 10 },
+  "woman-dusting": { offsetX: -12, offsetY: -17, width: 23, height: 8 },
+  "priest-praying": { offsetX: -14, offsetY: -19, width: 19, height: 7 },
+  "villager-back-man": { offsetX: -12, offsetY: -21, width: 22, height: 8 },
+  "stonecutter-resting": { offsetX: -21, offsetY: -31, width: 42, height: 15 },
+  "villager-back-woman": { offsetX: -12, offsetY: -20, width: 21, height: 7 },
+  "villager-back-old": { offsetX: -14, offsetY: -21, width: 24, height: 8 },
+  "elderly-man-with-jug": { offsetX: -16, offsetY: -22, width: 24, height: 8 },
+  "elderly-woman-with-cane": { offsetX: -13, offsetY: -23, width: 21, height: 7 },
+  "fruit-vegetable-seller-stall": { offsetX: -34, offsetY: -34, width: 68, height: 22 },
+  "beekeeper": { offsetX: -22, offsetY: -24, width: 26, height: 9 },
+  "farmer-hoeing": { offsetX: -15, offsetY: -27, width: 30, height: 10 },
+  "witch-tavern-sitting": { offsetX: -20, offsetY: -14, width: 40, height: 14 },
+  "witch-sitting-back": { offsetX: -23, offsetY: -16, width: 46, height: 16 },
+  "elderly-man-seated": { offsetX: -9, offsetY: -8, width: 23, height: 8 },
+  "elderly-woman-seated": { offsetX: -15, offsetY: -10, width: 30, height: 10 },
+  "boy-spinning-top": { offsetX: -20, offsetY: -12, width: 33, height: 11 },
+  "girl-jump-rope": { offsetX: -16, offsetY: -13, width: 34, height: 12 },
+  "acolyte-bell": { offsetX: -12, offsetY: -8, width: 24, height: 8 },
+  "praying-old-woman-back": { offsetX: -13, offsetY: -9, width: 25, height: 9 },
+  "praying-man-side": { offsetX: -9, offsetY: -9, width: 26, height: 9 },
+  "praying-young-woman": { offsetX: -14, offsetY: -9, width: 26, height: 9 },
+  "knight-spear-shield": { offsetX: -15, offsetY: -11, width: 30, height: 11 },
+  "carpenter-workbench": { offsetX: -34, offsetY: -22, width: 68, height: 22 },
+  "child-bow-archer": { offsetX: -11, offsetY: -8, width: 22, height: 8 },
+  "villager-man-01-v2": { offsetX: -11, offsetY: -8, width: 23, height: 8 },
+  "villager-man-02-v2": { offsetX: -15, offsetY: -9, width: 26, height: 9 },
+  "villager-woman-01-v2": { offsetX: -8, offsetY: -7, width: 19, height: 7 },
+  "villager-woman-02-v2": { offsetX: -14, offsetY: -8, width: 24, height: 8 },
+  "child-sitting-smartphone": { offsetX: -12, offsetY: -8, width: 22, height: 8 },
+  "child-sitting-legs-smartphone": { offsetX: -14, offsetY: -9, width: 27, height: 10 },
+  "fainted-man-smartphone": { offsetX: -36, offsetY: -14, width: 40, height: 14 },
+  "fainted-woman-smartphone": { offsetX: -19, offsetY: -14, width: 39, height: 14 },
+  "old-man-stool-smartphone": { offsetX: -14, offsetY: -10, width: 27, height: 10 },
+  "old-man-bench-smartphone": { offsetX: -19, offsetY: -9, width: 25, height: 9 },
+  "man-tankard-bust-smartphone": { offsetX: -17, offsetY: -11, width: 31, height: 11 },
+  "woman-jug-bust-smartphone": { offsetX: -16, offsetY: -11, width: 32, height: 11 },
+  "witch-conjuring-front": { offsetX: -16, offsetY: -11, width: 32, height: 11 },
+  "woodcutter-day2-tired": { offsetX: -22, offsetY: -15, width: 43, height: 15 },
+  "blacksmith-day2-hurt-hand": { offsetX: -18, offsetY: -13, width: 36, height: 13 },
+  "farmer-hoeing-sick-lying": { offsetX: -12, offsetY: -6, width: 22, height: 8 },
+  "witch-cave-lantern": { offsetX: -12, offsetY: -8, width: 23, height: 8 },
+  "villager-child-01-doll": { offsetX: -14, offsetY: -10, width: 29, height: 10 },
+  "miner-recovering-working": { offsetX: -19, offsetY: -13, width: 38, height: 13 },
+  "seated-man-tankard-bust": { offsetX: -13, offsetY: -9, width: 25, height: 9 },
+  "seamstress-sitting": { offsetX: -14, offsetY: -10, width: 28, height: 10 },
+  "blacksmith-hammer": { offsetX: -13, offsetY: -10, width: 27, height: 10 },
+  "miner-pick-swing": { offsetX: -15, offsetY: -9, width: 24, height: 8 },
+  "miner-recovering-seated-stool": { offsetX: -19, offsetY: -14, width: 42, height: 15 },
+  "merchant-humble": { offsetX: -17, offsetY: -23, width: 24, height: 8 },
+  "kite-girl": { offsetX: -10, offsetY: -6, width: 18, height: 6 },
+  "woman-sweeping-smartphone": { offsetX: -21, offsetY: -29, width: 58, height: 20 },
+  "fisherman-smartphone": { offsetX: -20, offsetY: -30, width: 50, height: 17 },
+  "bartender-smartphone": { offsetX: -13, offsetY: -12, width: 24, height: 8 },
+  "baker-smartphone": { offsetX: -15, offsetY: -14, width: 26, height: 9 },
+  "villager-sitting-smartphone": { offsetX: -13, offsetY: -25, width: 22, height: 8 },
+  "woodcutter-smartphone": { offsetX: -20, offsetY: -26, width: 44, height: 15 },
+  "blacksmith-smartphone": { offsetX: -16, offsetY: -10, width: 27, height: 10 },
+  "woman-washing-clothes-smartphone": { offsetX: -23, offsetY: -31, width: 47, height: 17 },
+};
+
 const ASSETS_BY_ID = new Map(DECOR_ASSETS.map((asset) => [asset.id, asset]));
 
 export function getDecorAsset(assetId: string): DecorAsset | undefined {
@@ -2560,9 +2654,13 @@ export function getInstanceCollider(
   asset: DecorAsset,
   ignoreEnabled = false,
 ): SceneCollider | null {
-  const collider = asset.defaultCollider;
+  // 2026-12-01 (Kilian): a person always has a body the Doctor cannot walk over. A collider placed by hand
+  // (colliderEnabled + defaultCollider) wins; otherwise the minimal box of npcFootprints.ts. Not in the editors
+  // (ignoreEnabled), which keep showing only what was authored, nor for animals and ambient decor.
+  const manual = instance.colliderEnabled || ignoreEnabled ? asset.defaultCollider : undefined;
+  const collider = manual ?? (!ignoreEnabled && asset.category === "people" ? NPC_FOOTPRINTS[asset.id] : undefined);
 
-  if (!collider || (!instance.colliderEnabled && !ignoreEnabled)) {
+  if (!collider) {
     return null;
   }
 

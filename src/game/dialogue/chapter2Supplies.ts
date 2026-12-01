@@ -65,7 +65,7 @@ export function resolveChapter2Supplies(
     }
     carried = next;
   }
-  const list = (lang: Language) => needs.map(n => `${getItemName(n.itemId, lang)} ×${n.quantity}`).join(", ");
+  const list = (lang: Language) => needs.map(n => (n.quantity > 1 ? `${getItemName(n.itemId, lang)} ×${n.quantity}` : getItemName(n.itemId, lang))).join(", ");
   return {
     conversation: localizeConversation({ id: `${interactionId}.supplies`, lines: [
       ...chapter2AmbientDialogues[interactionId].lines,
@@ -142,7 +142,7 @@ export function resolveBeekeeperHoney(
     conversation: local([
       doctor("¿Le queda algo de miel?", "Would you have any honey left?"),
       npc("Siempre me pide miel para curar a alguien. Con usted, nunca sé si es medicina o capricho.", "You always ask me for honey to cure somebody. With you I never know whether it's medicine or a craving."),
-      doctor("Es para una cataplasma. Tiene mi palabra de que no la pruebo.", "It's for a poultice. You have my word I won't taste it."),
+      doctor("Es para un remedio. Tiene mi palabra de que no la pruebo.", "It's for a remedy. You have my word I won't taste it."),
       npc("Eso mismo diría un goloso. Tome, y deje un poco en el frasco.", "That's exactly what a sweet tooth would say. Here, and leave a little in the jar."),
     ], "give"),
     effects: [{ type: "give-item", itemId: "honey", quantity: need.quantity }],

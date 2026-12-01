@@ -14,7 +14,7 @@ import styles from "./StorageOverlay.module.css";
 export type StorageSide = "storage" | "inventory";
 
 // Two panels: the Apothecary storage and the Doctor's carried inventory. Click
-// an item to move its whole stack to the other side. The rules live in
+// an item to move its whole stack to the other side (Ctrl + click: half of it, with a note to the right that says so). The rules live in
 // storage.ts; this component only draws and forwards clicks. Esc or the close
 // button closes it (the owner blocks the other interfaces while it is open).
 export function StorageOverlay({
@@ -27,7 +27,7 @@ export function StorageOverlay({
   storage: InventoryState;
   inventory: InventoryState;
   language: Language;
-  onTransfer: (from: StorageSide, itemId: string) => void;
+  onTransfer: (from: StorageSide, itemId: string, half: boolean) => void;
   onClose: () => void;
 }) {
   const copy = storageCopy[language];
@@ -71,7 +71,7 @@ export function StorageOverlay({
                 ? copy.emptySlot
                 : `${getItemName(slot.itemId, language)} x${slot.quantity}`
             }
-            onClick={() => slot && onTransfer(side, slot.itemId)}
+            onClick={(event) => slot && onTransfer(side, slot.itemId, event.ctrlKey || event.metaKey)}
           >
             <InventorySlotContents
               slot={slot}
@@ -90,6 +90,7 @@ export function StorageOverlay({
       style={{ ["--ui-font" as string]: PIXEL_FONT_FAMILY } as CSSProperties}
       data-storage-overlay
     >
+      <div className={styles.row}>
       <div className={styles.border}>
         <div className={styles.paper}>
           <button
@@ -103,6 +104,15 @@ export function StorageOverlay({
           {panel("storage", copy.storageTitle, storage, 5)}
           {panel("inventory", copy.inventoryTitle, inventory, 5)}
         </div>
+      </div>
+      <aside className={styles.note} data-storage-move-help>
+        <h3 className={styles.noteTitle}>{copy.moveHelpTitle}</h3>
+        {copy.moveHelp.map((line) => (
+          <p key={line} className={styles.noteLine}>
+            {line}
+          </p>
+        ))}
+      </aside>
       </div>
     </div>
   );

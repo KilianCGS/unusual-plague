@@ -306,9 +306,10 @@ test("Mine Interior: exactly the authored miner; the two Mushrooms are in the Na
     {
       instanceId: "mine-interior-injured-miner-01",
       assetId: "injured-miner",
-      x: 337,
-      y: 142,
-      scale: 0.62,
+      // 2026-12-01: the mine x1.2 (was 337, 142, 0.62)
+      x: 404,
+      y: 170,
+      scale: 0.744,
       flipX: true,
       colliderEnabled: false,
       zOffset: 0,

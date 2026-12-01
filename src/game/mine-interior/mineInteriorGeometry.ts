@@ -2,40 +2,43 @@ import type { LogicalRect, PolygonCollider, SceneCollider } from "../collision";
 import type { OcclusionShape } from "../occlusion";
 import type { Direction } from "../protagonist/useProtagonistController";
 
+// 2026-12-01 (Kilian): the whole mine was made 20% bigger: every coordinate below was multiplied by 1.2 (with the
+// world, see logicalUnitsPerAssetPixel in /dev/scene, and the people and flames placed in it).
+
 // COLLIDERS (red): floor the feet cannot occupy.
 export const mineInteriorColliders: SceneCollider[] = [
-  { id: "mine-interior-1", x: 450, y: 0, width: 39, height: 161 },
-  { id: "mine-interior-2", x: 172, y: 1, width: 276, height: 104 },
-  { id: "mine-interior-3", x: 114, y: 1, width: 34, height: 102 },
-  { id: "mine-interior-4", x: 145, y: 0, width: 36, height: 87 },
+  { id: "mine-interior-1", x: 540, y: 0, width: 47, height: 193 },
+  { id: "mine-interior-2", x: 206, y: 1, width: 331, height: 125 },
+  { id: "mine-interior-3", x: 137, y: 1, width: 41, height: 122 },
+  { id: "mine-interior-4", x: 174, y: 0, width: 43, height: 104 },
 ];
 
 // FREE-HAND COLLIDERS (red shapes): same job as the colliders above,
 // drawn point by point. The shape closes itself; it may be concave.
 export const mineInteriorPolygonColliders: PolygonCollider[] = [
-  { id: "mine-interior-poly-1", points: [{ x: 171, y: 105 }, { x: 178, y: 110 }, { x: 200, y: 108 }, { x: 206, y: 114 }, { x: 219, y: 115 }, { x: 219, y: 118 }, { x: 227, y: 119 }, { x: 229, y: 122 }, { x: 246, y: 122 }, { x: 255, y: 116 }, { x: 265, y: 118 }, { x: 299, y: 115 }, { x: 320, y: 119 }, { x: 332, y: 114 }, { x: 335, y: 118 }, { x: 341, y: 119 }, { x: 343, y: 116 }, { x: 352, y: 115 }, { x: 353, y: 118 }, { x: 363, y: 119 }, { x: 374, y: 126 }, { x: 401, y: 127 }, { x: 407, y: 122 }, { x: 435, y: 119 }, { x: 441, y: 122 }, { x: 447, y: 142 }, { x: 451, y: 142 }, { x: 460, y: 121 }, { x: 460, y: 95 }, { x: 452, y: 86 }, { x: 424, y: 70 }, { x: 394, y: 58 }, { x: 303, y: 43 }, { x: 151, y: 45 }, { x: 106, y: 38 }, { x: 46, y: 64 }, { x: 18, y: 107 }, { x: 11, y: 129 }, { x: 6, y: 168 }, { x: 14, y: 218 }, { x: 14, y: 240 }, { x: 30, y: 287 }, { x: 48, y: 303 }, { x: 75, y: 312 }, { x: 95, y: 312 }, { x: 116, y: 306 }, { x: 171, y: 307 }, { x: 228, y: 316 }, { x: 256, y: 324 }, { x: 271, y: 324 }, { x: 263, y: 312 }, { x: 250, y: 311 }, { x: 249, y: 305 }, { x: 228, y: 289 }, { x: 222, y: 291 }, { x: 212, y: 287 }, { x: 192, y: 287 }, { x: 178, y: 291 }, { x: 174, y: 286 }, { x: 156, y: 282 }, { x: 148, y: 290 }, { x: 135, y: 291 }, { x: 123, y: 288 }, { x: 117, y: 291 }, { x: 91, y: 281 }, { x: 76, y: 282 }, { x: 68, y: 275 }, { x: 47, y: 271 }, { x: 49, y: 265 }, { x: 55, y: 263 }, { x: 74, y: 262 }, { x: 83, y: 256 }, { x: 100, y: 256 }, { x: 101, y: 253 }, { x: 107, y: 252 }, { x: 110, y: 246 }, { x: 103, y: 245 }, { x: 97, y: 237 }, { x: 88, y: 237 }, { x: 83, y: 231 }, { x: 69, y: 234 }, { x: 67, y: 231 }, { x: 70, y: 228 }, { x: 67, y: 226 }, { x: 65, y: 229 }, { x: 59, y: 229 }, { x: 56, y: 227 }, { x: 56, y: 221 }, { x: 45, y: 220 }, { x: 33, y: 214 }, { x: 25, y: 197 }, { x: 23, y: 160 }, { x: 27, y: 154 }, { x: 66, y: 129 }, { x: 73, y: 128 }, { x: 74, y: 134 }, { x: 80, y: 137 }, { x: 95, y: 136 }, { x: 90, y: 115 }, { x: 78, y: 113 }, { x: 76, y: 107 }, { x: 68, y: 102 }, { x: 69, y: 99 }, { x: 101, y: 89 }, { x: 104, y: 83 }, { x: 113, y: 80 }, { x: 122, y: 71 }, { x: 161, y: 72 }, { x: 170, y: 75 }, { x: 175, y: 84 }, { x: 173, y: 105 }] },
-  { id: "mine-interior-poly-2", points: [{ x: 104, y: 194 }, { x: 71, y: 195 }, { x: 66, y: 199 }, { x: 71, y: 214 }, { x: 94, y: 219 }, { x: 102, y: 210 }, { x: 104, y: 195 }] },
-  { id: "mine-interior-poly-3", points: [{ x: 45, y: 218 }, { x: 53, y: 211 }, { x: 48, y: 196 }, { x: 53, y: 186 }, { x: 52, y: 174 }, { x: 60, y: 165 }, { x: 57, y: 146 }, { x: 63, y: 137 }, { x: 52, y: 135 }, { x: 37, y: 142 }, { x: 32, y: 149 }, { x: 24, y: 180 }, { x: 30, y: 207 }, { x: 38, y: 216 }, { x: 46, y: 217 }] },
-  { id: "mine-interior-poly-4", points: [{ x: 257, y: 174 }, { x: 263, y: 170 }, { x: 278, y: 172 }, { x: 284, y: 167 }, { x: 321, y: 169 }, { x: 326, y: 194 }, { x: 308, y: 197 }, { x: 289, y: 192 }, { x: 274, y: 194 }, { x: 266, y: 188 }, { x: 257, y: 189 }, { x: 250, y: 183 }, { x: 258, y: 172 }] },
-  { id: "mine-interior-poly-5", points: [{ x: 339, y: 315 }, { x: 354, y: 299 }, { x: 373, y: 296 }, { x: 385, y: 287 }, { x: 393, y: 286 }, { x: 413, y: 294 }, { x: 427, y: 284 }, { x: 443, y: 282 }, { x: 449, y: 271 }, { x: 458, y: 267 }, { x: 463, y: 260 }, { x: 464, y: 253 }, { x: 461, y: 247 }, { x: 469, y: 236 }, { x: 469, y: 215 }, { x: 472, y: 209 }, { x: 466, y: 199 }, { x: 477, y: 191 }, { x: 483, y: 191 }, { x: 485, y: 194 }, { x: 481, y: 203 }, { x: 483, y: 251 }, { x: 478, y: 263 }, { x: 475, y: 286 }, { x: 467, y: 302 }, { x: 452, y: 310 }, { x: 376, y: 318 }, { x: 347, y: 327 }, { x: 341, y: 327 }, { x: 339, y: 314 }] },
-  { id: "mine-interior-poly-6", points: [{ x: 172, y: 89 }, { x: 166, y: 93 }, { x: 166, y: 103 }, { x: 176, y: 110 }, { x: 178, y: 88 }, { x: 172, y: 88 }, { x: 171, y: 91 }] },
+  { id: "mine-interior-poly-1", points: [{ x: 205, y: 126 }, { x: 214, y: 132 }, { x: 240, y: 130 }, { x: 247, y: 137 }, { x: 263, y: 138 }, { x: 263, y: 142 }, { x: 272, y: 143 }, { x: 275, y: 146 }, { x: 295, y: 146 }, { x: 306, y: 139 }, { x: 318, y: 142 }, { x: 359, y: 138 }, { x: 384, y: 143 }, { x: 398, y: 137 }, { x: 402, y: 142 }, { x: 409, y: 143 }, { x: 412, y: 139 }, { x: 422, y: 138 }, { x: 424, y: 142 }, { x: 436, y: 143 }, { x: 449, y: 151 }, { x: 481, y: 152 }, { x: 488, y: 146 }, { x: 522, y: 143 }, { x: 529, y: 146 }, { x: 536, y: 170 }, { x: 541, y: 170 }, { x: 552, y: 145 }, { x: 552, y: 114 }, { x: 542, y: 103 }, { x: 509, y: 84 }, { x: 473, y: 70 }, { x: 364, y: 52 }, { x: 181, y: 54 }, { x: 127, y: 46 }, { x: 55, y: 77 }, { x: 22, y: 128 }, { x: 13, y: 155 }, { x: 7, y: 202 }, { x: 17, y: 262 }, { x: 17, y: 288 }, { x: 36, y: 344 }, { x: 58, y: 364 }, { x: 90, y: 374 }, { x: 114, y: 374 }, { x: 139, y: 367 }, { x: 205, y: 368 }, { x: 274, y: 379 }, { x: 307, y: 389 }, { x: 325, y: 389 }, { x: 316, y: 374 }, { x: 300, y: 373 }, { x: 299, y: 366 }, { x: 274, y: 347 }, { x: 266, y: 349 }, { x: 254, y: 344 }, { x: 230, y: 344 }, { x: 214, y: 349 }, { x: 209, y: 343 }, { x: 187, y: 338 }, { x: 178, y: 348 }, { x: 162, y: 349 }, { x: 148, y: 346 }, { x: 140, y: 349 }, { x: 109, y: 337 }, { x: 91, y: 338 }, { x: 82, y: 330 }, { x: 56, y: 325 }, { x: 59, y: 318 }, { x: 66, y: 316 }, { x: 89, y: 314 }, { x: 100, y: 307 }, { x: 120, y: 307 }, { x: 121, y: 304 }, { x: 128, y: 302 }, { x: 132, y: 295 }, { x: 124, y: 294 }, { x: 116, y: 284 }, { x: 106, y: 284 }, { x: 100, y: 277 }, { x: 83, y: 281 }, { x: 80, y: 277 }, { x: 84, y: 274 }, { x: 80, y: 271 }, { x: 78, y: 275 }, { x: 71, y: 275 }, { x: 67, y: 272 }, { x: 67, y: 265 }, { x: 54, y: 264 }, { x: 40, y: 257 }, { x: 30, y: 236 }, { x: 28, y: 192 }, { x: 32, y: 185 }, { x: 79, y: 155 }, { x: 88, y: 154 }, { x: 89, y: 161 }, { x: 96, y: 164 }, { x: 114, y: 163 }, { x: 108, y: 138 }, { x: 94, y: 136 }, { x: 91, y: 128 }, { x: 82, y: 122 }, { x: 83, y: 119 }, { x: 121, y: 107 }, { x: 125, y: 100 }, { x: 136, y: 96 }, { x: 146, y: 85 }, { x: 193, y: 86 }, { x: 204, y: 90 }, { x: 210, y: 101 }, { x: 208, y: 126 }] },
+  { id: "mine-interior-poly-2", points: [{ x: 125, y: 233 }, { x: 85, y: 234 }, { x: 79, y: 239 }, { x: 85, y: 257 }, { x: 113, y: 263 }, { x: 122, y: 252 }, { x: 125, y: 234 }] },
+  { id: "mine-interior-poly-3", points: [{ x: 54, y: 262 }, { x: 64, y: 253 }, { x: 58, y: 235 }, { x: 64, y: 223 }, { x: 62, y: 209 }, { x: 72, y: 198 }, { x: 68, y: 175 }, { x: 76, y: 164 }, { x: 62, y: 162 }, { x: 44, y: 170 }, { x: 38, y: 179 }, { x: 29, y: 216 }, { x: 36, y: 248 }, { x: 46, y: 259 }, { x: 55, y: 260 }] },
+  { id: "mine-interior-poly-4", points: [{ x: 308, y: 209 }, { x: 316, y: 204 }, { x: 334, y: 206 }, { x: 341, y: 200 }, { x: 385, y: 203 }, { x: 391, y: 233 }, { x: 370, y: 236 }, { x: 347, y: 230 }, { x: 329, y: 233 }, { x: 319, y: 226 }, { x: 308, y: 227 }, { x: 300, y: 220 }, { x: 310, y: 206 }] },
+  { id: "mine-interior-poly-5", points: [{ x: 407, y: 378 }, { x: 425, y: 359 }, { x: 448, y: 355 }, { x: 462, y: 344 }, { x: 472, y: 343 }, { x: 496, y: 353 }, { x: 512, y: 341 }, { x: 532, y: 338 }, { x: 539, y: 325 }, { x: 550, y: 320 }, { x: 556, y: 312 }, { x: 557, y: 304 }, { x: 553, y: 296 }, { x: 563, y: 283 }, { x: 563, y: 258 }, { x: 566, y: 251 }, { x: 559, y: 239 }, { x: 572, y: 229 }, { x: 580, y: 229 }, { x: 582, y: 233 }, { x: 577, y: 244 }, { x: 580, y: 301 }, { x: 574, y: 316 }, { x: 570, y: 343 }, { x: 560, y: 362 }, { x: 542, y: 372 }, { x: 451, y: 382 }, { x: 416, y: 392 }, { x: 409, y: 392 }, { x: 407, y: 377 }] },
+  { id: "mine-interior-poly-6", points: [{ x: 206, y: 107 }, { x: 199, y: 112 }, { x: 199, y: 124 }, { x: 211, y: 132 }, { x: 214, y: 106 }, { x: 206, y: 106 }, { x: 205, y: 109 }] },
 ];
 
 // DEPTH SHAPES (violet): part of the background that covers the Doctor
 // while his feet are above depthY (a treetop, a roof).
 export const mineInteriorOccluders: OcclusionShape[] = [
-  { id: "mine-interior-depth-1", depthY: 177, points: [{ x: 266, y: 166 }, { x: 263, y: 162 }, { x: 269, y: 162 }, { x: 279, y: 169 }, { x: 287, y: 160 }, { x: 287, y: 154 }, { x: 300, y: 149 }, { x: 313, y: 154 }, { x: 314, y: 163 }, { x: 322, y: 168 }, { x: 321, y: 175 }, { x: 273, y: 177 }, { x: 263, y: 173 }, { x: 265, y: 166 }] },
-  { id: "mine-interior-depth-2", depthY: 198, points: [{ x: 68, y: 196 }, { x: 67, y: 187 }, { x: 85, y: 178 }, { x: 105, y: 189 }, { x: 105, y: 198 }, { x: 69, y: 198 }, { x: 67, y: 194 }] },
+  { id: "mine-interior-depth-1", depthY: 212, points: [{ x: 319, y: 199 }, { x: 316, y: 194 }, { x: 323, y: 194 }, { x: 335, y: 203 }, { x: 344, y: 192 }, { x: 344, y: 185 }, { x: 360, y: 179 }, { x: 376, y: 185 }, { x: 377, y: 196 }, { x: 386, y: 202 }, { x: 385, y: 210 }, { x: 328, y: 212 }, { x: 316, y: 208 }, { x: 318, y: 199 }] },
+  { id: "mine-interior-depth-2", depthY: 238, points: [{ x: 82, y: 235 }, { x: 80, y: 224 }, { x: 102, y: 214 }, { x: 126, y: 227 }, { x: 126, y: 238 }, { x: 83, y: 238 }, { x: 80, y: 233 }] },
 ];
 
 // TRANSITIONS (yellow): activation zones. No destination yet.
 export const mineInteriorTransitions: (LogicalRect & { id: string })[] = [
-  { id: "mine-interior-transition-1", x: 454, y: 168, width: 23, height: 24 },
-  { id: "mine-interior-transition-2", x: 271, y: 309, width: 65, height: 18 },
+  { id: "mine-interior-transition-1", x: 545, y: 202, width: 28, height: 29 },
+  { id: "mine-interior-transition-2", x: 325, y: 371, width: 78, height: 22 },
 ];
 
 // SPAWNS (blue): exact feet position on arrival, plus facing.
 export const mineInteriorSpawns: { id: string; x: number; y: number; direction: Direction }[] = [
-  { id: "mine-interior-spawn-1", x: 300, y: 280, direction: "south" },
-  { id: "mine-interior-spawn-2", x: 416, y: 184, direction: "south" },
+  { id: "mine-interior-spawn-1", x: 360, y: 336, direction: "south" },
+  { id: "mine-interior-spawn-2", x: 499, y: 221, direction: "south" },
 ];

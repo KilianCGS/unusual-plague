@@ -3,6 +3,7 @@ import { shouldCloseDay2 } from "../patients/day2";
 import { shouldCloseDay3 } from "../patients/day3";
 import type { PatientCasesState } from "../patients/patientCases";
 import type { SceneId } from "./worldScenes";
+import { errandAskedFlag, NPC_TRADES } from "../dialogue/npcTrades";
 
 // THE END OF A DAY (2026-11-13, Kilian): the player must KNOW when the day is over. When the
 // last patient of a day is treated the Doctor says he has done enough for today and should rest
@@ -53,6 +54,18 @@ export function shouldAnnounceDayEnd(
 ): boolean {
   const flag = DAY_WIND_DOWN_FLAGS[chapterId];
   return !!flag && !claimed.has(flag) && lastCaseTreated(chapterId, patients, claimed);
+}
+
+// 2026-12-01 (Kilian): the sign confirms the day's work: every patient treated (always true once it shows) and how
+// many errands asked for that day are still undelivered (0 = all done). The errands stay voluntary: the day ends anyway.
+export function pendingErrandsToday(chapterId: string, claimed: ReadonlySet<string>): number {
+  return Object.values(NPC_TRADES).filter(
+    (trade) =>
+      trade.objective &&
+      (!trade.chapters || trade.chapters.includes(chapterId)) &&
+      claimed.has(errandAskedFlag(trade)) &&
+      !claimed.has(trade.rewardId),
+  ).length;
 }
 
 // The day closes when he has said it AND he is home.

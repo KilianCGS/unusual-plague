@@ -1,4 +1,5 @@
 import { errandAskedFlag, NPC_TRADES } from "../dialogue/npcTrades";
+import { PATIENT_IDS_BY_CHAPTER } from "../patients/chapterPatients";
 import { getPatientStatus, type PatientCasesState } from "../patients/patientCases";
 import type { MapLocationId } from "./mapLocations";
 
@@ -8,7 +9,18 @@ import type { MapLocationId } from "./mapLocations";
 // (hidden: Day 3 only gives a rumour in the panel) is NOT marked: the map never reveals what the story has not shown.
 // 2026-11-26 (Kilian): as in the world, a case already accepted glows with a soft aura: a patient examined (of the
 // `patients`, `acceptedPatients` are examined) and every errand on the map (it is only marked once it was asked).
-export type MapMarkers = Partial<Record<MapLocationId, { patients: number; acceptedPatients: number; errands: number }>>;
+// 2026-12-01 (Kilian): EVERY "!" of the day shows from the moment the map is opened, so the player goes straight to
+// the places to explore: the day's patients not met yet (yellow, no aura) and the errands of the day nobody has asked
+// for yet (blue, no aura). Met / asked ones keep their aura as before. `acceptedErrands` counts the asked ones.
+export type MapMarkers = Partial<Record<MapLocationId, { patients: number; acceptedPatients: number; errands: number; acceptedErrands: number }>>;
+
+// The day an errand belongs to: its own list, else the day its character is placed on (the "chapterN." of its
+// interaction id). Only used for an errand nobody has asked for yet.
+function errandDays(trade: { chapters?: readonly string[]; interactionId: string }): readonly string[] {
+  if (trade.chapters) return trade.chapters;
+  const day = /^chapter(\d+)\./.exec(trade.interactionId)?.[1];
+  return day ? [`chapter-${day}`] : [];
+}
 
 // Where each patient is found.
 export const PATIENT_MAP_LOCATION: Readonly<Record<string, MapLocationId>> = {
@@ -42,25 +54,29 @@ export function getMapMarkers(
 ): MapMarkers {
   const markers: MapMarkers = {};
   const add = (location: MapLocationId, kind: "patients" | "errands", accepted = false) => {
-    const entry = markers[location] ?? { patients: 0, acceptedPatients: 0, errands: 0 };
+    const entry = markers[location] ?? { patients: 0, acceptedPatients: 0, errands: 0, acceptedErrands: 0 };
     entry[kind] += 1;
-    if (accepted && kind === "patients") entry.acceptedPatients += 1;
+    if (accepted) entry[kind === "patients" ? "acceptedPatients" : "acceptedErrands"] += 1;
     markers[location] = entry;
   };
+  const ofToday = new Set(PATIENT_IDS_BY_CHAPTER[chapterId] ?? []);
 
-  // A patient the Doctor knows about and has not treated yet.
+  // A patient of today not treated yet (met or not), or one met earlier and still waiting.
   for (const [patientId, location] of Object.entries(PATIENT_MAP_LOCATION)) {
     const status = getPatientStatus(patients, patientId);
     if (status === "discovered" || status === "examined") add(location, "patients", status === "examined");
+    else if (status === "hidden" && ofToday.has(patientId)) add(location, "patients");
   }
 
-  // An errand somebody asked for and the Doctor has not delivered.
+  // An errand not delivered: asked for (any day it is alive), or of today and not asked yet.
   for (const trade of Object.values(NPC_TRADES)) {
     if (!trade.objective) continue;
     if (trade.chapters && !trade.chapters.includes(chapterId)) continue;
-    if (!claimed.has(errandAskedFlag(trade)) || claimed.has(trade.rewardId)) continue;
+    if (claimed.has(trade.rewardId)) continue;
+    const asked = claimed.has(errandAskedFlag(trade));
+    if (!asked && !errandDays(trade).includes(chapterId)) continue;
     const location = ERRAND_MAP_LOCATION[trade.interactionId];
-    if (location) add(location, "errands");
+    if (location) add(location, "errands", asked);
   }
 
   return markers;
