@@ -63,6 +63,15 @@ test("an errand: blue ! before it is asked, with the aura once asked, gone once 
   assert.equal([...done.values()].filter((m) => m.kind === "errand" && m.accepted).length, 0);
 });
 
+test("the Witch of Day 1 carries the blue !: plain before she has asked, with the aura once she has, gone after the herb swap (2026-12-02)", () => {
+  const WITCH = "tavern-interior-witch-tavern-sitting-01";
+  assert.deepEqual(getAttentionMarks({}, new Set(), empty(), "chapter-1").get(WITCH), { kind: "errand", glyph: "!", accepted: false });
+  assert.deepEqual(getAttentionMarks({}, new Set([ch1.WITCH_MET_ID]), empty(), "chapter-1").get(WITCH), { kind: "errand", glyph: "!", accepted: true });
+  assert.equal(getAttentionMarks({}, new Set([ch1.WITCH_MET_ID, ch1.WITCH_HERB_REWARD_ID]), empty(), "chapter-1").get(WITCH), undefined);
+  // only on Day 1
+  assert.equal(getAttentionMarks({}, new Set(), empty(), "chapter-2").get(WITCH), undefined);
+});
+
 test("the scene draws the symbol it is given, 25% smaller, with the aura class when accepted", () => {
   const scene = fs.readFileSync(path.join(root, "src/game/world/ExteriorScene.tsx"), "utf8");
   assert.ok(scene.includes("attentionMarks?.get(instance.instanceId)") && scene.includes("accepted={mark.accepted}"));

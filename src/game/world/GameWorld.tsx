@@ -270,6 +270,9 @@ export function GameWorld({
   const [bookOpen, setBookOpen] = useState(false);
   // 2026-12-01: the page the book opens on when it was opened from an item of the objectives panel (null otherwise).
   const [bookTarget, setBookTarget] = useState<BookTarget | null>(null);
+  // 2026-12-02 (Kilian): the Objetivos panel keeps how the player left it (folded, which treatment open) across scenes.
+  const [objectivesOpen, setObjectivesOpen] = useState(true);
+  const [objectivesPicked, setObjectivesPicked] = useState<string | null | undefined>(undefined);
   if (!bookOpen && bookTarget) setBookTarget(null);
   const [diagnosis, setDiagnosis] = useState<DiagnosisSession | null>(null);
   const diagnosisRef = useRef<DiagnosisSession | null>(null);
@@ -1759,6 +1762,10 @@ export function GameWorld({
           objectives={objectives}
           language={language}
           keyboardActive={isPlaying && !dialogue.active}
+          open={objectivesOpen}
+          onOpenChange={setObjectivesOpen}
+          picked={objectivesPicked}
+          onPickedChange={setObjectivesPicked}
           onOpenItem={(itemId) => {
             const target = bookTargetForItem(itemId, knownRecipeIds, language);
             if (!target || !canOpenInterface || bookOpen || mapVisible) return;

@@ -10,6 +10,8 @@ import {
   INJURED_MINER_INSTANCE_ID,
   TAVERN_PATIENT_ID,
   TAVERN_PATIENT_INSTANCE_ID,
+  WITCH_HERB_REWARD_ID,
+  WITCH_MET_ID,
   getAttentionInstanceIds,
 } from "./chapter1Patients";
 import { PATIENT_IDS_BY_CHAPTER } from "./chapterPatients";
@@ -82,6 +84,18 @@ export function getAttentionMarks(
     const accepted = claimed.has(errandAskedFlag(trade));
     for (const [instanceId, interaction] of Object.entries(interactions)) {
       if (interaction.interactionId === trade.interactionId && !marks.has(instanceId)) {
+        marks.set(instanceId, { kind: "errand", glyph: "!", accepted });
+      }
+    }
+  }
+
+  // 2026-12-02 (Kilian): on Day 1 the Witch asks for a mushroom (her herb swap is not an `ask` errand: she has story
+  // states of her own), so she carries the blue "!" too: plain before they first talk, with the aura once she has
+  // asked, until the swap is done.
+  if (chapterId === "chapter-1" && !claimed.has(WITCH_HERB_REWARD_ID)) {
+    const accepted = claimed.has(WITCH_MET_ID);
+    for (const [instanceId, interaction] of Object.entries(interactions)) {
+      if (interaction.interactionId === "chapter1.tavern.witch" && !marks.has(instanceId)) {
         marks.set(instanceId, { kind: "errand", glyph: "!", accepted });
       }
     }

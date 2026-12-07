@@ -24,6 +24,10 @@ export function ObjectivesPanel({
   language,
   keyboardActive,
   onOpenItem,
+  open,
+  onOpenChange,
+  picked,
+  onPickedChange,
 }: {
   objectives: readonly Objective[];
   language: Language;
@@ -31,10 +35,15 @@ export function ObjectivesPanel({
   keyboardActive: boolean;
   // 2026-12-01 (Kilian): a click on an ingredient or a preparation of a treatment opens the book on its page.
   onOpenItem?: (itemId: string) => void;
+  // 2026-12-02 (Kilian): whether the list is unfolded and which patient's treatment is open live in the game, not here:
+  // the panel is unmounted while a scene changes and must come back as the player left it.
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  picked: string | null | undefined;
+  onPickedChange: (picked: string | null | undefined) => void;
 }) {
   const copy = objectivesCopy[language];
   const toggleHint = `[${keyLabel(useBindings().objectives[0], language)}]`;
-  const [open, setOpen] = useState(true);
   // The errands that were open and have just been completed (shown ticked).
   const [justDone, setJustDone] = useState<readonly string[]>([]);
   const previousOpen = useRef<ReadonlySet<string> | null>(null);
@@ -83,20 +92,21 @@ export function ObjectivesPanel({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (matchesAction(getBindings(), "objectives", event.key) && !event.repeat && !event.ctrlKey && !event.metaKey) {
-        setOpen((current) => !current);
+        onOpenChange(!open);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keyboardActive]);
+  }, [keyboardActive, open, onOpenChange]);
 
   const shown = objectives.filter((o) => !o.done || justDone.includes(o.id));
   // The patient whose treatment is unfolded: the first open one that has a treatment, until the player picks another
   // (a click on a patient's line) or folds it (a click on the same line).
-  const [picked, setPicked] = useState<string | null | undefined>(undefined);
-  const unfolded = picked === undefined ? shown.find((o) => o.treatment && !o.done)?.id ?? null : picked;
+  // A pick of an earlier day (that patient is gone) counts as no pick.
+  const pickStands = picked === null || (picked !== undefined && shown.some((o) => o.id === picked));
+  const unfolded = pickStands ? picked : shown.find((o) => o.treatment && !o.done)?.id ?? null;
 
   if (shown.length === 0) {
     return null;
@@ -112,7 +122,7 @@ export function ObjectivesPanel({
         type="button"
         className={styles.header}
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => onOpenChange(!open)}
       >
         <EyeIcon shown={open} />
         <span className={styles.title}>{copy.title}</span>
@@ -124,7 +134,7 @@ export function ObjectivesPanel({
             <li
               key={objective.id}
               // 2026-12-01 (Kilian): the active errand (the one unfolded) is written in bold.
-              className={`${styles.item}${objective.done ? ` ${styles.done}` : ""}${unfolded === objective.id ? ` ${styles.active}` : ""}`}
+              className={`${styles.item}${objective.done ? ` ${styles.done}` : ""}${unfolded === objective.id ? ` ${styles.active}` : ""}${objective.errand && !objective.done ? ` ${styles.errand}` : ""}`}
               data-objective={objective.id}
               data-done={objective.done}
             >
@@ -137,7 +147,7 @@ export function ObjectivesPanel({
                     type="button"
                     className={styles.toggle}
                     aria-expanded={unfolded === objective.id}
-                    onClick={() => setPicked(unfolded === objective.id ? null : objective.id)}
+                    onClick={() => onPickedChange(unfolded === objective.id ? null : objective.id)}
                   >
                     <span className={styles.text}>{objective.text}</span>
                     <span className={styles.caret} aria-hidden="true">{unfolded === objective.id ? "▾" : "▸"}</span>

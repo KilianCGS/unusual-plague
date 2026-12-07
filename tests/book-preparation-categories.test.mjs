@@ -75,8 +75,12 @@ test("the first spread is the index: the four groups and the known remedies, eac
     assert.ok(target, link.link);
     assert.ok(target.layers.some((l) => l.src.endsWith(`/${itemId}.png`)), `${itemId} is on ${link.link}`);
   }
-  // every page leads back to the index
-  for (const spread of spreads.slice(1)) assert.ok(spread.texts.some((t) => t.link === "preparations-index"), spread.id);
+  // 2026-12-02 (Kilian): the way back to the index is a big button under the book, no longer a small link on each page
+  for (const spread of spreads.slice(1)) assert.ok(!spread.texts.some((t) => t.link === "preparations-index"), spread.id);
+  const overlay = fs.readFileSync(path.join(root, "src/game/book/BookOverlay.tsx"), "utf8");
+  assert.ok(overlay.includes("data-book-back-to-index") && overlay.includes("copy.backToIndex"));
+  const copy = fs.readFileSync(path.join(root, "src/game/i18n/book.ts"), "utf8");
+  assert.ok(copy.includes('backToIndex: "Volver al índice"') && copy.includes('backToIndex: "Back to index"'));
 });
 
 test("only what is known is listed; an empty group says so", () => {

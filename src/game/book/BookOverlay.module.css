@@ -437,6 +437,32 @@
   border: 1px solid #1c1009;
 }
 
+/* "Volver al índice" (2026-12-02, Kilian): a big button centred under the book, where the colour key sits on the index
+   (the two never show together). The page arrows are at the sides, so nothing is covered. */
+.backToIndex {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  white-space: nowrap;
+  padding: 10px 26px 12px;
+  font: 700 18px/1.1 var(--ui-font);
+  letter-spacing: 0.04em;
+  color: #f4ead5;
+  background: #4a3524;
+  border: 3px solid #1c110c;
+  box-shadow: inset 0 0 0 1px #8a6a4a, 0 3px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.backToIndex:hover,
+.backToIndex:focus-visible {
+  color: #2b1a14;
+  background: #e9dbb9;
+  outline: none;
+}
+
 /* "← Patient" (2026-11-27): back to the patient's page a recipe was opened from, at the top left, just outside the
    book (the tabs take the top edge). */
 .returnLink {

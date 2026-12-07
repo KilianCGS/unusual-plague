@@ -712,10 +712,12 @@ export const OLD_WORLD_SCENES: Record<
         mineInteriorSpawns,
         "mine-interior-spawn-1",
       ),
-      "from-mine-natural-cave": spawnAt(
-        mineInteriorSpawns,
-        "mine-interior-spawn-2",
-      ),
+      // 2026-12-02 (Kilian): coming out of the natural cave the Doctor faces west. Only this arrival; the spawn
+      // keeps its own direction in the geometry.
+      "from-mine-natural-cave": {
+        ...spawnAt(mineInteriorSpawns, "mine-interior-spawn-2"),
+        direction: "west",
+      },
     },
   },
   "mine-natural-cave": {

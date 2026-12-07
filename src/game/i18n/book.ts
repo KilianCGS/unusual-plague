@@ -29,6 +29,8 @@ type BookCopy = {
   // 2026-11-27: the index of PREPARADOS says what can be made, and the way back to the patient a recipe was opened from.
   indexLegend: string;
   backToPatient: string;
+  // 2026-12-02 (Kilian): the way back to the index of PREPARADOS, a button under the book.
+  backToIndex: string;
 };
 
 export const bookCopy: Record<Language, BookCopy> = {
@@ -63,6 +65,7 @@ export const bookCopy: Record<Language, BookCopy> = {
     stations: { manual: "Mesa", fire: "Cocina", mortar: "Mortero", chop: "Tabla" },
     indexLegend: "En verde, ingredientes disponibles. Saca del baúl los que necesites.",
     backToPatient: "← Paciente",
+    backToIndex: "Volver al índice",
   },
   en: {
     tabs: {
@@ -92,6 +95,7 @@ export const bookCopy: Record<Language, BookCopy> = {
     stations: { manual: "Work table", fire: "Stove", mortar: "Mortar", chop: "Board" },
     indexLegend: "Green means the ingredients are available. Move items from the chest into your bag to craft.",
     backToPatient: "← Patient",
+    backToIndex: "Back to index",
   },
 };
 

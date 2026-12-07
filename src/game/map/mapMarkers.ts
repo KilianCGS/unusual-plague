@@ -1,4 +1,5 @@
 import { errandAskedFlag, NPC_TRADES } from "../dialogue/npcTrades";
+import { WITCH_HERB_REWARD_ID, WITCH_MET_ID } from "../patients/chapter1Patients";
 import { PATIENT_IDS_BY_CHAPTER } from "../patients/chapterPatients";
 import { getPatientStatus, type PatientCasesState } from "../patients/patientCases";
 import type { MapLocationId } from "./mapLocations";
@@ -78,6 +79,10 @@ export function getMapMarkers(
     const location = ERRAND_MAP_LOCATION[trade.interactionId];
     if (location) add(location, "errands", asked);
   }
+
+  // 2026-12-02 (Kilian): the Witch of Day 1 asks for a mushroom (not an `ask` errand: she has story states of her
+  // own); she is marked at the tavern, with the aura once she has asked, until the herb swap is done.
+  if (chapterId === "chapter-1" && !claimed.has(WITCH_HERB_REWARD_ID)) add("tavern", "errands", claimed.has(WITCH_MET_ID));
 
   return markers;
 }

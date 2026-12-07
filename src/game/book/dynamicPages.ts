@@ -267,10 +267,8 @@ export function buildPreparationSpreads(context: BookContext): BookSpread[] {
         blend: "multiply",
         alt: getItemName(recipe.output.itemId, language),
       });
-      if (side === 0) {
-        texts.push({ ...text(`${recipe.id}-to-index`, "preparationNote", { x: LEFT.x - 14, width: 70 }, 17,
-          language === "es" ? "← Índice" : "← Index"), link: PREPARATION_INDEX_ID });
-      }
+      // 2026-12-02 (Kilian): the way back to the index is no longer a small "← Índice" on the page: it is a button
+      // under the book (BookOverlay).
       const category = PREPARATION_CATEGORY[recipe.output.itemId];
       if (category) {
         texts.push(text(`${recipe.id}-category`, "preparationNote", column, 17,

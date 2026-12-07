@@ -239,6 +239,23 @@ export function BookOverlay({
                   {copy.backToPatient}
                 </button>
               ) : null}
+              {section.spreads.some(({ id }) => id === PREPARATION_INDEX_ID) && spread.id !== PREPARATION_INDEX_ID ? (
+                // 2026-12-02 (Kilian): "Volver al índice", a button under the book (not a small link on the page).
+                <button
+                  type="button"
+                  className={styles.backToIndex}
+                  data-book-back-to-index
+                  onClick={() => {
+                    const index = section.spreads.findIndex(({ id }) => id === PREPARATION_INDEX_ID);
+                    if (index < 0) return;
+                    setSpreadIndex(index);
+                    playSound("ui.pageTurn");
+                    onPageChange?.();
+                  }}
+                >
+                  {copy.backToIndex}
+                </button>
+              ) : null}
               {spread.id === PREPARATION_INDEX_ID ? (
                 // 2026-11-26 (Kilian): what the green of the index means, in a plate under the book, not on the page
                 <div className={styles.indexHint} data-book-index-hint>

@@ -29,6 +29,8 @@ export type Objective = {
   treatment?: { preparations: TreatmentLine[]; ingredients: TreatmentLine[] };
   // A story errand (2026-12-01): the ingredient to get; a click on the line opens the book on its page.
   itemId?: string;
+  // An errand (a story one or a voluntary one), drawn in the blue of the errand "!" (2026-12-02).
+  errand?: boolean;
 };
 
 // THE STORY ERRANDS (2026-12-01, Kilian: "los encargos de la historia"): once a patient of the day is examined, every
@@ -43,9 +45,9 @@ export const INGREDIENT_SOURCES: Readonly<Record<string, { any: Where; byChapter
     byChapter: { "chapter-1": { es: "la Bruja de la taberna, a cambio de una seta", en: "the Witch in the tavern, in exchange for a mushroom" } },
   },
   mushroom: { any: { es: "la cámara natural de la mina", en: "the natural cave in the mine" } },
-  cloth: { any: { es: "el pañero del mercado", en: "the draper at the market" } },
-  salt: { any: { es: "el mercader de la plaza", en: "the merchant in the plaza" } },
-  sugar: { any: { es: "el mercader de la plaza", en: "the merchant in the plaza" } },
+  cloth: { any: { es: "el puesto de telas y retales del mercado", en: "the cloth and scraps stall at the market" } },
+  salt: { any: { es: "el mercader de la plaza, y a veces la panadería", en: "the plaza merchant, and sometimes the bakery" } },
+  sugar: { any: { es: "el mercader de la plaza, y a veces la panadería", en: "the plaza merchant, and sometimes the bakery" } },
   milk: {
     any: { es: "la granjera", en: "the farm woman" },
     byChapter: { "chapter-1": { es: "la granjera, a cambio de una naranja y un tarro", en: "the farm woman, for an orange and a jar" } },
@@ -87,7 +89,7 @@ function getStoryErrands(
     const where = source ? (source.byChapter?.[chapterId] ?? source.any)[language] : null;
     const name = `${getItemName(itemId, language)}${still > 1 ? ` ×${still}` : ""}`;
     const verb = language === "es" ? "Conseguir" : "Get";
-    return [{ id: `${STORY_ERRAND_PREFIX}${itemId}`, text: where ? `${verb} ${name}: ${where}` : `${verb} ${name}`, done: false, itemId }];
+    return [{ id: `${STORY_ERRAND_PREFIX}${itemId}`, text: where ? `${verb} ${name}: ${where}` : `${verb} ${name}`, done: false, itemId, errand: true }];
   });
 }
 
@@ -149,7 +151,7 @@ export function getObjectives(
     for (const trade of Object.values(NPC_TRADES)) {
       if (trade.chapters && !trade.chapters.includes(context.chapterId)) continue;
       if (trade.objective && context.claimed.has(errandAskedFlag(trade))) {
-        errands.push({ id: trade.rewardId, text: trade.objective[language], done: context.claimed.has(trade.rewardId) });
+        errands.push({ id: trade.rewardId, text: trade.objective[language], done: context.claimed.has(trade.rewardId), errand: true });
       }
     }
   }

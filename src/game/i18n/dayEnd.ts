@@ -38,8 +38,8 @@ export const dayEndCopy: Record<
     sign: "Go to your room",
     sleep: "End day",
     notYetSleepy: "There is still work to do. It is not time to sleep.",
-    patientsDone: "✓ Every patient treated",
-    errandsDone: "✓ Every errand done",
+    patientsDone: "✓ All patients treated",
+    errandsDone: "✓ All errands completed",
     errandsPending: (count) => (count === 1 ? "1 errand still to do" : `${count} errands still to do`),
   },
 };

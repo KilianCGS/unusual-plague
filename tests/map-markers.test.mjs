@@ -61,8 +61,16 @@ test("an errand not delivered gets a blue symbol: asked (aura) or of today and n
   assert.deepEqual(errands(markersMod.getMapMarkers({}, asked, "chapter-2").tavern), { errands: 2, acceptedErrands: 1 }); // + the elder, not asked
   assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set([errandAskedFlag(trade), trade.rewardId]), "chapter-2").tavern), { errands: 1, acceptedErrands: 0 });
   assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set(), "chapter-2").tavern), { errands: 2, acceptedErrands: 0 });
-  // an errand of another day nobody asked for is not marked
-  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set(), "chapter-1").tavern), { errands: 0, acceptedErrands: 0 });
+  // an errand of another day nobody asked for is not marked: on Day 1 the tavern only has the Witch (below)
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set(), "chapter-1").tavern), { errands: 1, acceptedErrands: 0 });
+});
+
+test("the Witch of Day 1 is a blue symbol at the tavern: plain, then with the aura once she asked, gone after the herb swap (2026-12-02)", () => {
+  const errands = (m) => ({ errands: m?.errands ?? 0, acceptedErrands: m?.acceptedErrands ?? 0 });
+  const ch1 = load(path.join(root, "src/game/patients/chapter1Patients.ts"));
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set([ch1.WITCH_MET_ID]), "chapter-1").tavern), { errands: 1, acceptedErrands: 1 });
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set([ch1.WITCH_MET_ID, ch1.WITCH_HERB_REWARD_ID]), "chapter-1").tavern), { errands: 0, acceptedErrands: 0 });
+  assert.deepEqual(errands(markersMod.getMapMarkers({}, new Set(), "chapter-2").tavern), { errands: 2, acceptedErrands: 0 });
 });
 
 test("every patient and every errand of the errands panel has a place on the map", () => {
