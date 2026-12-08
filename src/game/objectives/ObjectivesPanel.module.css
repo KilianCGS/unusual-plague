@@ -176,7 +176,7 @@
    the same dark edge the drawn "!" has, so it reads on the cream paper. */
 .errand .text,
 .errand .lineLink {
-  color: #9fcbff; /* 2026-12-08 (Kilian): lighter than the map's blue (#3f8cff) so it reads against the dark edge. */
+  color: #c8e2ff; /* 2026-12-08 (Kilian): lighter than the map's blue (#3f8cff) so it reads against the dark edge. */
   text-shadow: 1px 0 #2b1a14, -1px 0 #2b1a14, 0 1px #2b1a14, 0 -1px #2b1a14;
 }
 
