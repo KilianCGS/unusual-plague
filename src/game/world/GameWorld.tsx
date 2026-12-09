@@ -171,6 +171,7 @@ import {
 import type { GameDevStart } from "./devStart";
 import { isRunAllowed } from "./worldNoRun";
 import { WORLD_SCENES } from "./worldScenes";
+import { BACKGROUND_PRELOAD_TIMEOUT_MS, preloadSceneBackground, withTimeout } from "./sceneBackgroundPreload";
 
 // The two crafting stations the tutorial points at in the Botica.
 const CRAFT_STATION_INTERACTIONS = ["craft.manual", "craft.fire"] as const;
@@ -437,6 +438,8 @@ export function GameWorld({
     // Doctor keeps his place, and `whileBlack` runs while the screen is black.
     stay?: boolean;
     whileBlack?: () => void;
+    // The destination's background, loading and decoding while the screen fades out (never rejects).
+    ready?: Promise<void>;
   } | null>(null);
   // The arrival the last transition completed. The Day 2 encounter belongs to
   // that arrival: it is read once, when control is back, and then forgotten.
@@ -541,10 +544,16 @@ export function GameWorld({
         return;
       }
 
-      pendingRef.current = { sceneId, spawnName, caption, captionDurationMs };
+      pendingRef.current = {
+        sceneId,
+        spawnName,
+        caption,
+        captionDurationMs,
+        ready: preloadSceneBackground(sceneId, chapterId),
+      };
       changePhase("fading-out");
     },
-    [changePhase],
+    [changePhase, chapterId],
   );
 
   // A short fade that does not move the Doctor or change the scene: something
@@ -1564,6 +1573,7 @@ export function GameWorld({
 
   useEffect(() => {
     if (phase === "fading-out") {
+      let cancelled = false;
       const timeoutId = window.setTimeout(() => {
         const pending = pendingRef.current;
 
@@ -1583,55 +1593,73 @@ export function GameWorld({
           return;
         }
 
-        pendingRef.current = null;
+        // The swap waits (still on black) until the destination's background is loaded and decoded;
+        // when everything goes well it already is, so there is no extra pause.
+        const ready = pending?.ready ? withTimeout(pending.ready, BACKGROUND_PRELOAD_TIMEOUT_MS) : Promise.resolve();
 
-        if (!pending) {
-          changePhase("playing");
-          return;
-        }
+        void ready.then(() => {
+          if (cancelled) return;
 
-        arrivalRef.current = {
-          sceneId: pending.sceneId,
-          spawnName: pending.spawnName,
-        };
-        setWorld((current) => ({
-          sceneId: pending.sceneId,
-          spawnName: pending.spawnName,
-          arrival: current.arrival + 1,
-        }));
-        changePhase("fading-in");
+          pendingRef.current = null;
+
+          if (!pending) {
+            changePhase("playing");
+            return;
+          }
+
+          arrivalRef.current = {
+            sceneId: pending.sceneId,
+            spawnName: pending.spawnName,
+          };
+          setWorld((current) => ({
+            sceneId: pending.sceneId,
+            spawnName: pending.spawnName,
+            arrival: current.arrival + 1,
+          }));
+          changePhase("fading-in");
+        });
       }, SCENE_FADE_MS + COVER_MARGIN_MS);
 
       return () => {
+        cancelled = true;
         window.clearTimeout(timeoutId);
       };
     }
 
     if (phase === "holding") {
+      let cancelled = false;
       const timeoutId = window.setTimeout(() => {
         const pending = pendingRef.current;
 
-        pendingRef.current = null;
         setTravelCaption(null);
 
-        if (!pending) {
-          changePhase("playing");
-          return;
-        }
+        const ready = pending?.ready ? withTimeout(pending.ready, BACKGROUND_PRELOAD_TIMEOUT_MS) : Promise.resolve();
 
-        arrivalRef.current = {
-          sceneId: pending.sceneId,
-          spawnName: pending.spawnName,
-        };
-        setWorld((current) => ({
-          sceneId: pending.sceneId,
-          spawnName: pending.spawnName,
-          arrival: current.arrival + 1,
-        }));
-        changePhase("fading-in");
+        void ready.then(() => {
+          if (cancelled) return;
+
+          pendingRef.current = null;
+
+          if (!pending) {
+            changePhase("playing");
+            return;
+          }
+
+          arrivalRef.current = {
+            sceneId: pending.sceneId,
+            spawnName: pending.spawnName,
+          };
+          setWorld((current) => ({
+            sceneId: pending.sceneId,
+            spawnName: pending.spawnName,
+            arrival: current.arrival + 1,
+          }));
+          changePhase("fading-in");
+        });
       }, pendingRef.current?.captionDurationMs ?? FAST_TRAVEL_CAPTION_MS);
 
       return () => {
+        cancelled = true;
         window.clearTimeout(timeoutId);
       };
     }
