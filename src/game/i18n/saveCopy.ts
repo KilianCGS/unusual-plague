@@ -3,6 +3,9 @@ import type { Language } from "./types";
 // Texts of the saved game on the title screen (2026-11-18). NEW TEXT, awaiting Kilian's review.
 export const saveCopy: Record<Language, {
   continueButton: string;
+  lastGameButton: string;
+  lastGameHint: string;
+  loadGameHint: string;
   saved: string;
   saveButton: string;
   title: string;
@@ -18,6 +21,9 @@ export const saveCopy: Record<Language, {
 }> = {
   es: {
     continueButton: "Continuar",
+    lastGameButton: "Última partida",
+    lastGameHint: "Sigue donde lo dejaste (se guarda solo).",
+    loadGameHint: "Pega el texto de una partida guardada.",
     saved: "Partida guardada.",
     saveButton: "Cargar partida",
     title: "Partida guardada",
@@ -25,7 +31,7 @@ export const saveCopy: Record<Language, {
     copy: "Copiar partida",
     copied: "Partida copiada. Pégala donde quieras guardarla.",
     load: "Cargar texto pegado",
-    loaded: "Partida cargada. Pulsa «Continuar».",
+    loaded: "Partida cargada. Pulsa «Continuar» y elige «Última partida».",
     invalid: "Ese texto no es una partida válida.",
     empty: "Aún no hay partida guardada: guarda desde la pausa o espera al amanecer del día 2.",
     placeholder: "Pega aquí el texto de una partida (empieza por UP1:)",
@@ -33,6 +39,9 @@ export const saveCopy: Record<Language, {
   },
   en: {
     continueButton: "Continue",
+    lastGameButton: "Last game",
+    lastGameHint: "Pick up where you left off (it saves itself).",
+    loadGameHint: "Paste the text of a saved game.",
     saved: "Game saved.",
     saveButton: "Load game",
     title: "Saved game",
@@ -40,7 +49,7 @@ export const saveCopy: Record<Language, {
     copy: "Copy saved game",
     copied: "Game copied. Paste it wherever you want to keep it.",
     load: "Load pasted text",
-    loaded: "Game loaded. Press \"Continue\".",
+    loaded: "Game loaded. Press \"Continue\" and choose \"Last game\".",
     invalid: "That text is not a valid saved game.",
     empty: "There is no saved game yet: save from the pause menu or wait for the dawn of Day 2.",
     placeholder: "Paste the text of a saved game here (it starts with UP1:)",

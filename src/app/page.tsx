@@ -13,6 +13,8 @@ import { titleScreenCopy } from "../game/i18n/titleScreen";
 import type { Language } from "../game/i18n/types";
 import { saveCopy } from "../game/i18n/saveCopy";
 import { DeviceNotice } from "../game/ui/DeviceNotice";
+import { FeedbackModal, WEB3FORMS_KEY } from "../game/feedback/FeedbackModal";
+import { feedbackCopy } from "../game/i18n/feedback";
 import type { GameDevStart } from "../game/world/devStart";
 import { readSave, saveFromText, saveToText, toDevStart, writeSave, type SaveGame } from "../game/save/saveGame";
 
@@ -25,6 +27,7 @@ export default function Home() {
   const [gamePhase, setGamePhase] = useState<GamePhase>("title");
   const [isAboutPanelOpen, setIsAboutPanelOpen] = useState(false);
   const [isControlsOpen, setIsControlsOpen] = useState(false);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("es");
   const [fadePhase, setFadePhase] = useState<FadePhase>("idle");
   const [queuedPhase, setQueuedPhase] = useState<GamePhase | null>(null);
@@ -34,6 +37,7 @@ export default function Home() {
   const [savedGame, setSavedGame] = useState<SaveGame | null>(null);
   const [loadedStart, setLoadedStart] = useState<GameDevStart | undefined>(undefined);
   const [isSavePanelOpen, setIsSavePanelOpen] = useState(false);
+  const [isContinueMenuOpen, setIsContinueMenuOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   useEffect(() => {
@@ -268,27 +272,23 @@ export default function Home() {
             >
               {copy.beginButton}
             </button>
-            {savedGame ? (
-              <button
-                className="begin-button title-save-button"
-                type="button"
-                disabled={isInteractionLocked}
-                onClick={handleContinue}
-              >
-                {saves.continueButton}
-              </button>
-            ) : null}
+            {/* 2026-12-12 (Kilian): ONE "Continue" button. With a saved game it offers "Last game" or "Load game" (paste a
+                saved game as text); without one it goes straight to the load panel. */}
             <button
-              className="begin-button title-save-button title-load-button"
+              className="begin-button title-save-button title-continue-button"
               type="button"
               disabled={isInteractionLocked}
               onClick={() => {
                 playSound("ui.introButton");
-                setSaveMessage(savedGame ? null : saves.empty);
-                setIsSavePanelOpen(true);
+                if (savedGame) {
+                  setIsContinueMenuOpen(true);
+                } else {
+                  setSaveMessage(saves.empty);
+                  setIsSavePanelOpen(true);
+                }
               }}
             >
-              {saves.saveButton}
+              {saves.continueButton}
             </button>
           </div>
         </div>
@@ -314,12 +314,75 @@ export default function Home() {
         >
           {controlsCopy[language].openButton}
         </button>
+        {/* The feedback envelope (2026-12-12): only when the Web3Forms key is configured, so there is never a dead button. */}
+        {WEB3FORMS_KEY ? (
+          <button
+            className="feedback-envelope"
+            type="button"
+            aria-label={feedbackCopy[language].envelopeLabel}
+            title={feedbackCopy[language].envelopeLabel}
+            disabled={isInteractionLocked}
+            onClick={() => {
+              playSound("ui.introButton");
+              setIsFeedbackOpen(true);
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/game/ui/feedback/envelope.png" alt="" draggable={false} />
+          </button>
+        ) : null}
       </div>
 
       <DeviceNotice language={language} />
 
+      {isFeedbackOpen ? <FeedbackModal language={language} onClose={() => setIsFeedbackOpen(false)} /> : null}
+
       {isControlsOpen ? (
         <ControlsPanel language={language} onClose={() => setIsControlsOpen(false)} />
+      ) : null}
+
+      {isContinueMenuOpen ? (
+        <div className="about-panel-backdrop" onClick={() => setIsContinueMenuOpen(false)}>
+          <section
+            className="about-panel feedback-panel continue-panel"
+            aria-modal="true"
+            role="dialog"
+            aria-label={saves.continueButton}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 className="about-panel-title">{saves.continueButton}</h2>
+            <div className="continue-options">
+              <button
+                className="begin-button"
+                type="button"
+                autoFocus
+                onClick={() => {
+                  setIsContinueMenuOpen(false);
+                  handleContinue();
+                }}
+              >
+                {saves.lastGameButton}
+              </button>
+              <p className="continue-hint">{saves.lastGameHint}</p>
+              <button
+                className="begin-button"
+                type="button"
+                onClick={() => {
+                  playSound("ui.introButton");
+                  setIsContinueMenuOpen(false);
+                  setSaveMessage(null);
+                  setIsSavePanelOpen(true);
+                }}
+              >
+                {saves.saveButton}
+              </button>
+              <p className="continue-hint">{saves.loadGameHint}</p>
+            </div>
+            <button className="begin-button about-panel-close" type="button" onClick={() => setIsContinueMenuOpen(false)}>
+              {saves.close}
+            </button>
+          </section>
+        </div>
       ) : null}
 
       {isSavePanelOpen ? (
